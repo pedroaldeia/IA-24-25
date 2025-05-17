@@ -6,6 +6,9 @@
 # 109989 Pedro Aldeia
 # 109245 José Araújo
 
+from sys import stdin
+from search import *
+
 class NuruominoState:
     state_id = 0
 
@@ -46,10 +49,20 @@ class Board:
         Por exemplo:
             $ python3 pipe.py < test-01.txt
 
-            > from sys import stdin
             > line = stdin.readline().split()
         """
-        #TODO
+        line = stdin.readline().split()
+        
+        size = len(line)
+        board = []
+        for i in range(size):
+            for j in range(size):
+                cell_group = int(line[j])
+                while(len(board) < cell_group):
+                    board.append(([], False))
+                board[cell_group-1][0].append((i,j))
+            line = stdin.readline().split()        
+        print(board)
         pass    
 
     # TODO: outros metodos da classe Board
@@ -63,6 +76,12 @@ class Nuruomino(Problem):
     def actions(self, state: NuruominoState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
+        
+        #verificar quais grupos é que não têm peça
+        #verificar quais peças cabem no grupo
+        #verificar dentro dessas opções quais é que são excluidas por:
+        # -forma quadrado
+        # -toca peça do mesmo tipo
         #TODO
         pass 
 
@@ -87,3 +106,5 @@ class Nuruomino(Problem):
         """Função heuristica utilizada para a procura A*."""
         # TODO
         pass
+
+Board.parse_instance()
