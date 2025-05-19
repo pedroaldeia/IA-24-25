@@ -1,3 +1,4 @@
+
 # nuruomino.py: Template para implementação do projeto de Inteligência Artificial 2024/2025.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
 # Além das funções e classes sugeridas, podem acrescentar outras que considerem pertinentes.
@@ -25,13 +26,38 @@ class NuruominoState:
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
+    def __init__(self, board, group_list):
+        self.board = board
+        self.group_list = group_list
+
     def adjacent_regions(self, region:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
+
         #TODO
         pass
     
     def adjacent_positions(self, row:int, col:int) -> list:
         """Devolve as posições adjacentes à região, em todas as direções, incluindo diagonais."""
+        adj_pos = []
+        cell_group = self.board[row][col]
+        for cell in self.group_list[cell_group][0]:
+            if((cell[0]-1, cell[1]-1) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[1]-1, cell[1]) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0]-1, cell[1]+1) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0], cell[1]+1) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0]+1, cell[1]+1) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0]+1, cell[1]) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0]+1, cell[1]-1) not in cell_group):
+                adj_pos.append(cell)
+            if((cell[0], cell[1]-1) not in cell_group):
+                adj_pos.append(cell)
+        print(adj_pos)
         #TODO
         pass
 
@@ -54,17 +80,22 @@ class Board:
         line = stdin.readline().split()
         
         size = len(line)
+        group_list = []
         board = []
         for i in range(size):
+            board.append([])
             for j in range(size):
                 cell_group = int(line[j])
-                while(len(board) < cell_group):
-                    board.append(([], False))
-                board[cell_group-1][0].append((i,j))
+                board[i].append(cell_group)
+                while(len(group_list) < cell_group):
+                    group_list.append(([], False))
+                group_list[cell_group-1][0].append((i,j))
             line = stdin.readline().split()        
+        print(group_list)
         print(board)
-        pass    
-
+        b = Board(board, group_list)
+        return b
+    
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
@@ -107,4 +138,5 @@ class Nuruomino(Problem):
         # TODO
         pass
 
-Board.parse_instance()
+board = Board.parse_instance()
+Board.adjacent_positions(board, 0, 0)
