@@ -32,10 +32,15 @@ class Board:
 
     def adjacent_regions(self, region:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
-
-        #TODO
-        pass
-    
+        region_positions = self.group_list[region-1][0]
+        result = []
+        for x,y in region_positions:
+            adj_values = self.adjacent_values(x, y)
+            for i in adj_values:
+                if i not in result:
+                    result.append(i)
+        return result
+        
     def adjacent_positions(self, row:int, col:int) -> list:
         """Devolve as posições adjacentes à região, em todas as direções, incluindo diagonais."""
         result = []
@@ -126,5 +131,4 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-print(Board.adjacent_positions(board, 3, 3))
-print(Board.adjacent_values(board, 3, 3))
+print(Board.adjacent_regions(board, 3))
