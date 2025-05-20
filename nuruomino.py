@@ -47,8 +47,12 @@ class Board:
 
     def adjacent_values(self, row:int, col:int) -> list:
         """Devolve os valores das celulas adjacentes à região, em todas as direções, incluindo diagonais."""
-        #TODO
-        pass
+        adj_positions = self.adjacent_positions(row, col)
+        result = []
+        for x,y in adj_positions:
+            if self.board[x][y]:
+                result.append(self.board[x][y])
+        return result
     
     
     @staticmethod
@@ -123,3 +127,4 @@ class Nuruomino(Problem):
 
 board = Board.parse_instance()
 print(Board.adjacent_positions(board, 3, 3))
+print(Board.adjacent_values(board, 3, 3))
