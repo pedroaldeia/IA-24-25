@@ -59,6 +59,9 @@ class Board:
                 result.append(self.board[x][y])
         return result
     
+    def getValue(self, row:int, col:int) -> int:
+        """Devolve o valor da célula na posição (row, col)."""
+        return self.board[row][col]
     
     @staticmethod
     def parse_instance():
