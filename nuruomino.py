@@ -38,28 +38,12 @@ class Board:
     
     def adjacent_positions(self, row:int, col:int) -> list:
         """Devolve as posições adjacentes à região, em todas as direções, incluindo diagonais."""
-        adj_pos = []
-        cell_group = self.board[row][col]
-        for cell in self.group_list[cell_group][0]:
-            if((cell[0]-1, cell[1]-1) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[1]-1, cell[1]) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0]-1, cell[1]+1) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0], cell[1]+1) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0]+1, cell[1]+1) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0]+1, cell[1]) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0]+1, cell[1]-1) not in cell_group):
-                adj_pos.append(cell)
-            if((cell[0], cell[1]-1) not in cell_group):
-                adj_pos.append(cell)
-        print(adj_pos)
-        #TODO
-        pass
+        result = []
+        size = len(self.board)
+        for x,y in [(row+i,col+j) for i in (-1,0,1) for j in (-1,0,1) if i != 0 or j != 0]:
+            if x >= 0 and x < size and y >= 0 and y < size:
+                result.append(self.board[x][y])
+        return result
 
     def adjacent_values(self, row:int, col:int) -> list:
         """Devolve os valores das celulas adjacentes à região, em todas as direções, incluindo diagonais."""
@@ -138,4 +122,4 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-Board.adjacent_positions(board, 0, 0)
+print(Board.adjacent_positions(board, 3, 3))
