@@ -78,19 +78,18 @@ class Board:
             > line = stdin.readline().split()
         """
         line = stdin.readline().split()
-        
-        size = len(line)
+        board_size = len(line)
         group_list = []
         board = []
-        for i in range(size):
+        for row in range(board_size):
             board.append([])
-            for j in range(size):
-                cell_group = int(line[j])
-                board[i].append(cell_group)
-                while(len(group_list) < cell_group):
+            for col in range(board_size):
+                col_int = int(line[col])
+                board[row].append(col_int)
+                while len(group_list) < col_int:
                     group_list.append(([], False))
-                group_list[cell_group-1][0].append((i,j))
-            line = stdin.readline().split()        
+                group_list[col_int - 1][0].append((row, col))
+            line = stdin.readline().split()
         print(group_list)
         print(board)
         b = Board(board, group_list)
