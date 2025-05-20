@@ -42,7 +42,7 @@ class Board:
         size = len(self.board)
         for x,y in [(row+i,col+j) for i in (-1,0,1) for j in (-1,0,1) if i != 0 or j != 0]:
             if x >= 0 and x < size and y >= 0 and y < size:
-                result.append(self.board[x][y])
+                result.append((x,y))
         return result
 
     def adjacent_values(self, row:int, col:int) -> list:
