@@ -102,8 +102,20 @@ class Nuruomino(Problem):
     def actions(self, state: NuruominoState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
+        available_groups = [] # Grupos sem peça
+        actions = [] # Grupos com 4 peças
+        group_list = state.board.group_list
+        length = len(group_list)
         
-        #verificar quais grupos é que não têm peça
+        for i in range(length):
+            if group_list[i][-1] == False:
+                available_groups.append(i)
+        for i in available_groups:
+            if len(group_list[available_groups[i]][0]) == 4:
+                actions.append(i)
+        return actions
+
+        
         #verificar quais peças cabem no grupo
         #verificar dentro dessas opções quais é que são excluidas por:
         # -forma quadrado
@@ -134,4 +146,9 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-print(Board.adjacent_regions(board, 3))
+print("\n")
+# print(Board.adjacent_regions(board, 3))
+problem = Nuruomino(board)
+initial_state = NuruominoState(board)
+
+print(problem.actions(initial_state))
