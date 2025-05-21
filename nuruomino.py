@@ -26,6 +26,27 @@ class NuruominoState:
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
+    base_shapes = {
+        "L1": [(0,0), (1,0), (2,0), (2,1)],
+        "L2": [(0,1), (1,1), (2,1), (2,0)],
+        "L3": [(0,1), (0,0), (1,0), (2,0)],
+        "L4": [(0,0), (0,1), (1,1), (2,1)],
+        "L5": [(0,0), (0,1), (0,2), (1,0)],
+        "L6": [(0,0), (1,0), (1,1), (1,2)],
+        "L7": [(0,2), (1,0), (1,1), (1,2)],
+        "L8": [(0,2), (0,1), (0,0), (1,2)],
+        "I1": [(0,0), (1,0), (2,0), (3,0)],
+        "I2": [(0,0), (0,1), (0,2), (0,3)],
+        "T1": [(0,0), (0,1), (0,2), (1,1)],
+        "T2": [(0,1), (1,0), (1,1), (2,1)],
+        "T3": [(0,1), (1,0), (1,1), (1,2)],
+        "T4": [(0,0), (1,0), (1,1), (2,0)],
+        "S1": [(0,1), (0,2), (1,0), (1,1)],
+        "S2": [(0,0), (1,0), (1,1), (2,1)],
+        "S3": [(0,0), (0,1), (1,1), (1,2)],
+        "S4": [(0,1), (1,0), (1,1), (2,0)]
+    }
+
     def __init__(self, board, group_list):
         self.board = board
         self.group_list = group_list
@@ -63,6 +84,22 @@ class Board:
         """Devolve o valor da célula na posição (row, col)."""
         return self.board[row][col]
     
+    def normalize_region(self, region_cells) -> list:
+        """Normaliza a região para facilitar a comparação com as formas base."""
+        min_row = min(x for x, y in region_cells)
+        min_col = min(y for x, y in region_cells)
+        return sorted([(x - min_row, y - min_col) for x, y in region_cells])
+
+    def matchShape(self, region_cells) -> str:
+        """Verifica se a região normalizada corresponde a alguma das formas base.
+        Retorna o nome da forma se encontrar correspondência, ou string vazia."""
+        norm_region = self.normalize_region(region_cells)
+        for name, shape in self.base_shapes.items():
+            if norm_region == sorted(shape):
+                return name
+        return ""
+
+
     @staticmethod
     def parse_instance():
         """Lê o test do standard input (stdin) que é passado como argumento
@@ -103,7 +140,8 @@ class Nuruomino(Problem):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
         available_groups = [] # Grupos sem peça
-        actions = [] # Grupos com 4 peças
+        four_pieces = [] # Grupos com 4 peças
+        actions = []
         group_list = state.board.group_list
         length = len(group_list)
         
@@ -111,8 +149,12 @@ class Nuruomino(Problem):
             if group_list[i][-1] == False:
                 available_groups.append(i)
         for i in available_groups:
-            if len(group_list[available_groups[i]][0]) == 4:
-                actions.append(i)
+            if len(group_list[i][0]) == 4:
+                four_pieces.append(i)
+        for i in four_pieces:
+            shape = state.board.matchShape(group_list[i][0])
+            if shape:
+                actions.append((i, shape))
         return actions
 
         
