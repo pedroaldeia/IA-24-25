@@ -64,10 +64,10 @@ class Board:
         return result
         
     def adjacent_positions(self, row:int, col:int) -> list:
-        """Devolve as posições adjacentes à região, em todas as direções, incluindo diagonais."""
+        """Devolve as posições adjacentes à região, em todas as direções, excluindo diagonais."""
         result = []
         size = len(self.board)
-        for x,y in [(row+i,col+j) for i in (-1,0,1) for j in (-1,0,1) if i != 0 or j != 0]:
+        for x, y in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
             if x >= 0 and x < size and y >= 0 and y < size:
                 result.append((x,y))
         return result
@@ -99,6 +99,18 @@ class Board:
             if norm_region == sorted(shape):
                 return name
         return ""
+    
+    def placeShape(self, shape: str, x: int, y: int):
+        """
+        Coloca a forma especificada no tabuleiro a partir da posição (start_x, start_y).
+        O valor usado será shape[:-1], por exemplo, 'L1' → 'L'.
+
+        Retorna True se a colocação foi bem-sucedida, ou False se falhar (fora dos limites ou sobreposição).
+        """
+        coords = [(x + dx, y + dy) for dx, dy in self.base_shapes[shape]]
+        value = shape[0]
+        for x, y in coords:
+            self.board[x][y] = value
 
 
     @staticmethod
@@ -137,6 +149,43 @@ class Nuruomino(Problem):
         #TODO
         pass 
 
+    def check_2x2(self, coords, board):
+            options = {"L", "I", "T", "S"}
+            board_len = len(board)
+            def is_invalid_square(x, y):
+                positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
+                if any(px < 0 or py < 0 or px >= board_len or py >= board_len for px, py in positions):
+                    return False
+                count = 0
+                for px, py in positions:
+                    if (px, py) in coords:
+                        count += 1
+                    else:
+                        val = board[px][py]
+                        if val in options:
+                            count += 1
+                return count >= 4
+            for x, y in coords:
+                for dx, dy in [(0, 0), (-1, 0), (0, -1), (-1, -1)]:
+                    if is_invalid_square(x + dx, y + dy):
+                        return True
+            return False
+
+    def check_no_touch_same_type(self, shape_name, coords):
+        shape_type = shape_name[0]
+        neighbors = set()
+        for x, y in coords:
+            adj_positions = board.adjacent_positions(x, y)
+            for pos in adj_positions:
+                neighbors.add(pos)
+        neighbors.difference_update(coords)
+        
+        for nx, ny in neighbors:
+            if board.board[nx][ny] == shape_type:
+                return False
+        return True
+
+
     def actions(self, state: NuruominoState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
@@ -156,6 +205,7 @@ class Nuruomino(Problem):
             shape = state.board.matchShape(group_list[i][0])
             if shape:
                 actions.append((i, shape))
+                state.board.placeShape(shape, group_list[i][0][0][0], group_list[i][0][0][1])
                 available_groups.remove(i)
         if len(four_pieces) != 0:
             print(actions) # tem que ser trocado para return
@@ -171,15 +221,28 @@ class Nuruomino(Problem):
             possible_combinations.append([])
             for combo in combinations(group_coordinates[i], 4):
                 shape = state.board.matchShape(combo)
-                if shape:
-                    possible_combinations[i].append((shape,combo))
+                if not shape:
+                    continue
+                if problem.check_2x2(combo, state.board.board):
+                    continue
+                if not problem.check_no_touch_same_type(shape, combo):
+                    continue
+                possible_combinations[i].append((shape, combo))
+                print(combo)
+
+        # board_size = 6
+
+        # for group_idx, group in enumerate(possible_combinations):
+        #     for shape_idx, (shape_name, coords) in enumerate(group):
+        #         board = [['.' for _ in range(board_size)] for _ in range(board_size)]
+
+        #         for (x, y) in coords:
+        #             board[x][y] = shape_name[0]
+
+        #         print(f"\nGroup {group_idx + 1}, Shape {shape_idx + 1}: {shape_name}")
+        #         for row in board:
+        #             print(" ".join(row))
         
-        print(possible_combinations)
-        #verificar dentro dessas opções quais é que são excluidas por:
-        # -forma quadrado
-        # -toca peça do mesmo tipo
-        #TODO
-        pass 
 
     def result(self, state: NuruominoState, action):
         """Retorna o estado resultante de executar a 'action' sobre
