@@ -9,6 +9,7 @@
 
 from sys import stdin
 from search import *
+from utils import *
 
 class NuruominoState:
     state_id = 0
@@ -155,10 +156,25 @@ class Nuruomino(Problem):
             shape = state.board.matchShape(group_list[i][0])
             if shape:
                 actions.append((i, shape))
-        return actions
-
+                available_groups.remove(i)
+        if len(four_pieces) != 0:
+            print(actions) # tem que ser trocado para return
+        if len(available_groups) == 0:
+            return []
         
         #verificar quais peças cabem no grupo
+        group_coordinates = []
+        for i in available_groups:
+            group_coordinates.append(state.board.group_list[i][0])
+        possible_combinations = []
+        for i in range(len(group_coordinates)):
+            possible_combinations.append([])
+            for combo in combinations(group_coordinates[i], 4):
+                shape = state.board.matchShape(combo)
+                if shape:
+                    possible_combinations[i].append((shape,combo))
+        
+        print(possible_combinations)
         #verificar dentro dessas opções quais é que são excluidas por:
         # -forma quadrado
         # -toca peça do mesmo tipo
