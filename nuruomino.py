@@ -136,8 +136,6 @@ class Board:
                     group_list.append(([], False))
                 group_list[col_int - 1][0].append((row, col))
             line = stdin.readline().split()
-        print(group_list)
-        print(board)
         b = Board(board, group_list)
         return b
     
@@ -205,7 +203,7 @@ class Nuruomino(Problem):
             shape = state.board.matchShape(group_list[i][0])
             if shape:
                 actions.append((i, shape))
-                state.board.placeShape(shape, group_list[i][0][0][0], group_list[i][0][0][1])
+                state.board.placeShape(shape, group_list[i][0][0][0], group_list[i][0][0][1]) # Comentar para não alterar o estado
                 available_groups.remove(i)
         if len(four_pieces) != 0:
             print(actions) # tem que ser trocado para return
@@ -228,7 +226,8 @@ class Nuruomino(Problem):
                 if not problem.check_no_touch_same_type(shape, combo):
                     continue
                 possible_combinations[i].append((shape, combo))
-                print(combo)
+                actions.append((available_groups[i], shape))
+        return actions
 
         # board_size = 6
 
@@ -267,7 +266,6 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-print("\n")
 # print(Board.adjacent_regions(board, 3))
 problem = Nuruomino(board)
 initial_state = NuruominoState(board)
