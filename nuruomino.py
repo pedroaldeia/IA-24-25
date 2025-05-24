@@ -23,6 +23,22 @@ class NuruominoState:
         """ Este método é utilizado em caso de empate na gestão da lista
         de abertos nas procuras informadas. """
         return self.id < other.id
+    
+class Region:
+    """ Representação de uma área num Tabuleiro Nuruomino. """
+    def __init__(self, cells, region_number):
+        self.cells = cells
+        self.filled = False
+        self.number = region_number
+        return
+    
+    def occupy_region(self):
+        self.filled = True
+        return
+
+    def print(self):
+        print("(", self.number, ", ", self.cells, ", ", self.filled, ")")
+        return
 
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
@@ -48,13 +64,29 @@ class Board:
         "S4": [(0,1), (1,0), (1,1), (2,0)]
     }
 
-    def __init__(self, board, group_list):
+    def __init__(self, board, region_list:list):
         self.board = board
-        self.group_list = group_list
+        self.region_list = region_list
+
+    def get_region(self, region_num:int) -> Region:
+        return self.region_list[region_num-1]
+    
+    def get_region_list(self) -> list:
+        return self.region_list
+    
+    def get_shape(self, shape_name):
+        return self.base_shapes(shape_name)
+    
+    def get_cell_tyle(self, x:int, y:int):
+        return self.board[x][y]
+    
+    def place_tyle(self, tyle, x:int, y:int):
+        self.board[x][y] = tyle
+        return
 
     def adjacent_regions(self, region:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
-        region_positions = self.group_list[region-1][0]
+        region_positions = self.get_region(region)
         result = []
         for x,y in region_positions:
             adj_values = self.adjacent_values(x, y)
@@ -100,6 +132,18 @@ class Board:
                 return name
         return ""
     
+    def testPlaceShape(self, shape: str, x: int, y:int):
+        """ Verifica se é possível meter uma peça no local """
+        shape_coordinates = self.get_shape()
+        placed_shape_coordinates = []
+        tyle_tipe = self.get_cell_tyle(x, y)
+        for i in range(3):
+            placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
+
+            if tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
+                return False
+        return True
+    
     def placeShape(self, shape: str, x: int, y: int):
         """
         Coloca a forma especificada no tabuleiro a partir da posição (start_x, start_y).
@@ -111,6 +155,7 @@ class Board:
         value = shape[0]
         for x, y in coords:
             self.board[x][y] = value
+        return True # falta implementar
 
 
     @staticmethod
@@ -125,30 +170,59 @@ class Board:
         """
         line = stdin.readline().split()
         board_size = len(line)
-        group_list = []
+        region_cell_lists = []
+        region_list = []
         board = []
         for row in range(board_size):
             board.append([])
             for col in range(board_size):
                 col_int = int(line[col])
                 board[row].append(col_int)
-                while len(group_list) < col_int:
-                    group_list.append(([], False))
-                group_list[col_int - 1][0].append((row, col))
+                while len(region_cell_lists) < col_int:
+                    region_cell_lists.append([])
+                region_cell_lists[col_int - 1].append((row, col))
             line = stdin.readline().split()
-        b = Board(board, group_list)
+
+        i = 1
+        for cells_by_region in region_cell_lists:
+            region_list.append(Region(cells_by_region, i))
+            i += 1
+            
+        b = Board(board, region_list)
         return b
+    
+    def print(self):
+        for region in self.get_region_list():
+            region.print()
+        return
     
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
     def __init__(self, board: Board):
         """O construtor especifica o estado inicial."""
+        self.board = board
+
         #TODO
         pass 
 
-    def check_2x2(self, coords, board):
+    def testPlaceShape(self, shape: str, x: int, y:int):
+        """ Verifica se é possível meter uma peça no local """
+        shape_coordinates = self.board.get_shape()
+        placed_shape_coordinates = []
+        tyle_tipe = self.board.get_cell_tyle(x, y)
+        for i in range(3):
+            placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
+
+            if tyle_tipe != self.board.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
+                return False
+        #adicionar check2x2
+        #adicionar checknotouchsametype
+        return True
+
+    def check_2x2(self, coords):
             options = {"L", "I", "T", "S"}
+            board = self.board
             board_len = len(board)
             def is_invalid_square(x, y):
                 positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
@@ -187,60 +261,19 @@ class Nuruomino(Problem):
     def actions(self, state: NuruominoState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        available_groups = [] # Grupos sem peça
+        available_regions = [] # Grupos sem peça
         four_pieces = [] # Grupos com 4 peças
         actions = []
-        group_list = state.board.group_list
-        length = len(group_list)
+        region_list = state.board.region_list
+        length = len(region_list)
         
-        for i in range(length):
-            if group_list[i][-1] == False:
-                available_groups.append(i)
-        for i in available_groups:
-            if len(group_list[i][0]) == 4:
-                four_pieces.append(i)
-        for i in four_pieces:
-            shape = state.board.matchShape(group_list[i][0])
-            if shape:
-                actions.append((i, shape))
-                state.board.placeShape(shape, group_list[i][0][0][0], group_list[i][0][0][1]) # Comentar para não alterar o estado
-                available_groups.remove(i)
-        if len(four_pieces) != 0:
-            print(actions) # tem que ser trocado para return
-        if len(available_groups) == 0:
-            return []
-        
-        #verificar quais peças cabem no grupo
-        group_coordinates = []
-        for i in available_groups:
-            group_coordinates.append(state.board.group_list[i][0])
-        possible_combinations = []
-        for i in range(len(group_coordinates)):
-            possible_combinations.append([])
-            for combo in combinations(group_coordinates[i], 4):
-                shape = state.board.matchShape(combo)
-                if not shape:
-                    continue
-                if problem.check_2x2(combo, state.board.board):
-                    continue
-                if not problem.check_no_touch_same_type(shape, combo):
-                    continue
-                possible_combinations[i].append((shape, combo))
-                actions.append((available_groups[i], shape))
-        return actions
-
-        # board_size = 6
-
-        # for group_idx, group in enumerate(possible_combinations):
-        #     for shape_idx, (shape_name, coords) in enumerate(group):
-        #         board = [['.' for _ in range(board_size)] for _ in range(board_size)]
-
-        #         for (x, y) in coords:
-        #             board[x][y] = shape_name[0]
-
-        #         print(f"\nGroup {group_idx + 1}, Shape {shape_idx + 1}: {shape_name}")
-        #         for row in board:
-        #             print(" ".join(row))
+        # para cada grupo
+            #para cada posição
+                # para cada peça
+                    # if testplaceshape
+                        # append da ação numa lista por grupo
+        #organizar as listas de forma a ficarem da mais pequena para a maior 
+        #meter tudo numa lista por ordem e dar return da lista
         
 
     def result(self, state: NuruominoState, action):
@@ -266,8 +299,10 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
+board.get_region(1).occupy_region()
+board.print()
 # print(Board.adjacent_regions(board, 3))
 problem = Nuruomino(board)
 initial_state = NuruominoState(board)
 
-print(problem.actions(initial_state))
+#print(problem.actions(initial_state))
