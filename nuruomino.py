@@ -35,10 +35,19 @@ class Region:
     def occupy_region(self):
         self.filled = True
         return
+    
+    def is_occupied(self):
+        return self.filled
 
     def print(self):
         print("(", self.number, ", ", self.cells, ", ", self.filled, ")")
         return
+    
+class Action:
+    def __init__(self, shape:str, x:int, y:int):
+        self.shape = shape
+        self.x = x
+        self.y = y
 
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
@@ -67,6 +76,7 @@ class Board:
     def __init__(self, board, region_list:list):
         self.board = board
         self.region_list = region_list
+        self.dimension = len(region_list)
 
     def get_region(self, region_num:int) -> Region:
         return self.region_list[region_num-1]
@@ -83,6 +93,9 @@ class Board:
     def place_tyle(self, tyle, x:int, y:int):
         self.board[x][y] = tyle
         return
+    
+    def get_dimension(self):
+        return self.dimension
 
     def adjacent_regions(self, region:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
@@ -156,6 +169,10 @@ class Board:
         for x, y in coords:
             self.board[x][y] = value
         return True # falta implementar
+    
+    def test_connected(self):
+        #TODO
+        return
 
 
     @staticmethod
@@ -199,22 +216,22 @@ class Board:
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
-    def __init__(self, board: Board):
+    def __init__(self, state:NuruominoState):
         """O construtor especifica o estado inicial."""
-        self.board = board
-
+        self.state = state
+        self.actions = self.actions(state)
         #TODO
         pass 
 
     def testPlaceShape(self, shape: str, x: int, y:int):
         """ Verifica se é possível meter uma peça no local """
-        shape_coordinates = self.board.get_shape()
+        shape_coordinates = self.state.board.get_shape()
         placed_shape_coordinates = []
-        tyle_tipe = self.board.get_cell_tyle(x, y)
+        tyle_tipe = self.state.board.get_cell_tyle(x, y)
         for i in range(3):
             placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
 
-            if tyle_tipe != self.board.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
+            if tyle_tipe != self.state.board.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
                 return False
         #adicionar check2x2
         #adicionar checknotouchsametype
@@ -222,7 +239,7 @@ class Nuruomino(Problem):
 
     def check_2x2(self, coords):
             options = {"L", "I", "T", "S"}
-            board = self.board
+            board = self.state.board
             board_len = len(board)
             def is_invalid_square(x, y):
                 positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
@@ -261,11 +278,13 @@ class Nuruomino(Problem):
     def actions(self, state: NuruominoState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        available_regions = [] # Grupos sem peça
-        four_pieces = [] # Grupos com 4 peças
-        actions = []
-        region_list = state.board.region_list
-        length = len(region_list)
+
+        pass
+        # available_regions = [] # Grupos sem peça
+        # four_pieces = [] # Grupos com 4 peças
+        # actions = []
+        # region_list = state.board.region_list
+        # length = len(region_list)
         
         # para cada grupo
             #para cada posição
@@ -276,22 +295,25 @@ class Nuruomino(Problem):
         #meter tudo numa lista por ordem e dar return da lista
         
 
-    def result(self, state: NuruominoState, action):
+    def result(self, state: NuruominoState, action:Action):
         """Retorna o estado resultante de executar a 'action' sobre
         'state' passado como argumento. A ação a executar deve ser uma
         das presentes na lista obtida pela execução de
         self.actions(state)."""
-
-        #TODO
-        pass 
+    
+        state.state.board.placeShape(action.shape, action)
+        return state
         
 
     def goal_test(self, state: NuruominoState):
         """Retorna True se e só se o estado passado como argumento é
         um estado objetivo. Deve verificar se todas as posições do tabuleiro
         estão preenchidas de acordo com as regras do problema."""
-        #TODO
-        pass 
+        
+        for region in state.board.region_list:
+            if not region.is_occupied():
+                return False
+        return state.get_board().check_touch()
 
     def h(self, node: Node):
         """Função heuristica utilizada para a procura A*."""
