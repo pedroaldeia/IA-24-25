@@ -11,6 +11,27 @@ from sys import stdin
 from search import *
 from utils import *
 
+base_shapes = {
+    "L1": [(0,0), (1,0), (2,0), (2,1)],
+    "L2": [(0,1), (1,1), (2,1), (2,0)],
+    "L3": [(0,1), (0,0), (1,0), (2,0)],
+    "L4": [(0,0), (0,1), (1,1), (2,1)],
+    "L5": [(0,0), (0,1), (0,2), (1,0)],
+    "L6": [(0,0), (1,0), (1,1), (1,2)],
+    "L7": [(0,2), (1,0), (1,1), (1,2)],
+    "L8": [(0,2), (0,1), (0,0), (1,2)],
+    "I1": [(0,0), (1,0), (2,0), (3,0)],
+    "I2": [(0,0), (0,1), (0,2), (0,3)],
+    "T1": [(0,0), (0,1), (0,2), (1,1)],
+    "T2": [(0,1), (1,0), (1,1), (2,1)],
+    "T3": [(0,1), (1,0), (1,1), (1,2)],
+    "T4": [(0,0), (1,0), (1,1), (2,0)],
+    "S1": [(0,1), (0,2), (1,0), (1,1)],
+    "S2": [(0,0), (1,0), (1,1), (2,1)],
+    "S3": [(0,0), (0,1), (1,1), (1,2)],
+    "S4": [(0,1), (1,0), (1,1), (2,0)]
+}
+
 class NuruominoState:
     state_id = 0
 
@@ -56,26 +77,6 @@ class Action:
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
-    base_shapes = {
-        "L1": [(0,0), (1,0), (2,0), (2,1)],
-        "L2": [(0,1), (1,1), (2,1), (2,0)],
-        "L3": [(0,1), (0,0), (1,0), (2,0)],
-        "L4": [(0,0), (0,1), (1,1), (2,1)],
-        "L5": [(0,0), (0,1), (0,2), (1,0)],
-        "L6": [(0,0), (1,0), (1,1), (1,2)],
-        "L7": [(0,2), (1,0), (1,1), (1,2)],
-        "L8": [(0,2), (0,1), (0,0), (1,2)],
-        "I1": [(0,0), (1,0), (2,0), (3,0)],
-        "I2": [(0,0), (0,1), (0,2), (0,3)],
-        "T1": [(0,0), (0,1), (0,2), (1,1)],
-        "T2": [(0,1), (1,0), (1,1), (2,1)],
-        "T3": [(0,1), (1,0), (1,1), (1,2)],
-        "T4": [(0,0), (1,0), (1,1), (2,0)],
-        "S1": [(0,1), (0,2), (1,0), (1,1)],
-        "S2": [(0,0), (1,0), (1,1), (2,1)],
-        "S3": [(0,0), (0,1), (1,1), (1,2)],
-        "S4": [(0,1), (1,0), (1,1), (2,0)]
-    }
 
     def __init__(self, board, region_list:list):
         self.board = board
@@ -92,7 +93,7 @@ class Board:
         return self.region_list
     
     def get_shape(self, shape_name):
-        return self.base_shapes(shape_name)
+        return base_shapes(shape_name)
     
     def get_cell_tyle(self, x:int, y:int):
         return self.board[x][y]
@@ -148,22 +149,10 @@ class Board:
         """Verifica se a região normalizada corresponde a alguma das formas base.
         Retorna o nome da forma se encontrar correspondência, ou string vazia."""
         norm_region = self.normalize_region(region_cells)
-        for name, shape in self.base_shapes.items():
+        for name, shape in base_shapes.items():
             if norm_region == sorted(shape):
                 return name
         return ""
-    
-    def testPlaceShape(self, shape: str, x: int, y:int):
-        """ Verifica se é possível meter uma peça no local """
-        shape_coordinates = self.get_shape()
-        placed_shape_coordinates = []
-        tyle_tipe = self.get_cell_tyle(x, y)
-        for i in range(3):
-            placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
-
-            if tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
-                return False
-        return True
     
     def placeShape(self, shape: str, x: int, y: int):
         """
@@ -172,7 +161,7 @@ class Board:
 
         Retorna True se a colocação foi bem-sucedida, ou False se falhar (fora dos limites ou sobreposição).
         """
-        coords = [(x + dx, y + dy) for dx, dy in self.base_shapes[shape]]
+        coords = [(x + dx, y + dy) for dx, dy in base_shapes[shape]]
         value = shape[0]
         for x, y in coords:
             self.board[y][x] = value
@@ -256,59 +245,64 @@ class Nuruomino(Problem):
     def __init__(self, state:NuruominoState):
         """O construtor especifica o estado inicial."""
         self.state = state
-        self.actions = self.actions(state)
-        #TODO
         pass 
 
-    def testPlaceShape(self, shape: str, x: int, y:int):
+    def testPlaceShape(self, shape: str, x: int, y:int, board: Board) -> bool:
         """ Verifica se é possível meter uma peça no local """
-        shape_coordinates = self.state.board.get_shape()
-        placed_shape_coordinates = []
-        tyle_tipe = self.state.board.get_cell_tyle(x, y)
-        for i in range(3):
-            placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
-
-            if tyle_tipe != self.state.board.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
+        board_size = len(board.get_board())
+        shape_coordinates = base_shapes[shape]
+        
+        potential_coords = []
+        for dx, dy in shape_coordinates:
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < board_size and 0 <= ny < board_size):
                 return False
-        #adicionar check2x2
-        #adicionar checknotouchsametype
-        return True
+            potential_coords.append((nx, ny))
 
-    def check_2x2(self, coords):
-            options = {"L", "I", "T", "S"}
-            board = self.state.board
-            board_len = len(board)
-            def is_invalid_square(x, y):
-                positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
-                if any(px < 0 or py < 0 or px >= board_len or py >= board_len for px, py in positions):
-                    return False
-                count = 0
-                for px, py in positions:
-                    if (px, py) in coords:
-                        count += 1
-                    else:
-                        val = board[px][py]
-                        if val in options:
-                            count += 1
-                return count >= 4
-            for x, y in coords:
-                for dx, dy in [(0, 0), (-1, 0), (0, -1), (-1, -1)]:
-                    if is_invalid_square(x + dx, y + dy):
-                        return True
+        ref_cell_type = board.get_cell_tyle(x, y)
+        if not isinstance(ref_cell_type, int):
             return False
 
-    def check_no_touch_same_type(self, shape_name, coords):
-        shape_type = shape_name[0]
-        neighbors = set()
-        for x, y in coords:
-            adj_positions = board.adjacent_positions(x, y)
-            for pos in adj_positions:
-                neighbors.add(pos)
-        neighbors.difference_update(coords)
-        
-        for nx, ny in neighbors:
-            if board.board[nx][ny] == shape_type:
+        for pc_x, pc_y in potential_coords:
+            current_cell_value = board.get_cell_tyle(pc_x, pc_y)
+            # Garante que a peça pertence à mesma região
+            if current_cell_value != ref_cell_type:
                 return False
+            # A peça não pode cobrir uma célula já ocupada por outra peça.
+            if not isinstance(current_cell_value, int):
+                return False
+        if self.check_2x2(potential_coords, board):
+            return False
+        if not self.check_no_touch_same_type(shape, potential_coords, board):
+            return False
+        return True
+
+    def check_2x2(self, new_coords: list, board) -> bool:
+        filled_cells = set()
+        for r in range(len(board.board)):
+            for c in range(len(board.board)):
+                if not isinstance(board.board[r][c], int):
+                    filled_cells.add((r, c))
+        filled_cells.update(new_coords)
+        board_size = len(board.board)
+        for r in range(board_size - 1):
+            for c in range(board_size - 1):
+                if ((r, c) in filled_cells and
+                    (r + 1, c) in filled_cells and
+                    (r, c + 1) in filled_cells and
+                    (r + 1, c + 1) in filled_cells):
+                    return True
+        return False
+
+    def check_no_touch_same_type(self, shape_name: str, new_coords: list, board) -> bool:
+        shape_type = shape_name[0]
+        neighbors = set(new_coords)
+        for x, y in new_coords:
+            for nx, ny in board.adjacent_positions(x, y):
+                if (nx, ny) not in neighbors:
+                    adjacent_cell_value = board.get_cell_tyle(nx, ny)
+                    if isinstance(adjacent_cell_value, str) and adjacent_cell_value == shape_type:
+                        return False
         return True
 
 
@@ -322,7 +316,7 @@ class Nuruomino(Problem):
         for region in state.board.get_region_list():
             if not region.is_occupied():
                 for cell in region.get_cells():
-                    for shape in board.base_shapes.keys:
+                    for shape in base_shapes.keys:
                         if self.testPlaceShape():
                             region_actions.append(Action(shape, cell[0], cell[1]))
                 actions.append(region_actions)
@@ -360,8 +354,8 @@ class Nuruomino(Problem):
 board = Board.parse_instance()
 board.get_region(1).occupy_region()
 board.print()
-# print(Board.adjacent_regions(board, 3))
 problem = Nuruomino(board)
+print(problem.testPlaceShape("L3", 0, 0, board))
 initial_state = NuruominoState(board)
 
 #print(problem.actions(initial_state))
