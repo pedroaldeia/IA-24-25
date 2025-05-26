@@ -82,6 +82,9 @@ class Board:
         self.region_list = region_list
         self.dimension = len(region_list)
 
+    def get_board(self) -> list:
+        return self.board
+    
     def get_region(self, region_num:int) -> Region:
         return self.region_list[region_num-1]
     
@@ -116,13 +119,14 @@ class Board:
         """Devolve as posições adjacentes à região, em todas as direções, excluindo diagonais."""
         result = []
         size = len(self.board)
-        for x, y in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-            if x >= 0 and x < size and y >= 0 and y < size:
-                result.append((x,y))
+        for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            new_row, new_col = row + dx, col + dy
+            if 0 <= new_row < size and 0 <= new_col < size:
+                result.append((new_row, new_col))
         return result
 
     def adjacent_values(self, row:int, col:int) -> list:
-        """Devolve os valores das celulas adjacentes à região, em todas as direções, incluindo diagonais."""
+        """Devolve os valores das celulas adjacentes à região, em todas as direções, excluindo diagonais."""
         adj_positions = self.adjacent_positions(row, col)
         result = []
         for x,y in adj_positions:
@@ -171,12 +175,35 @@ class Board:
         coords = [(x + dx, y + dy) for dx, dy in self.base_shapes[shape]]
         value = shape[0]
         for x, y in coords:
-            self.board[x][y] = value
+            self.board[y][x] = value
         return True # falta implementar
     
     def test_connected(self):
-        #TODO
-        return
+        """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
+        first_pos = None
+        valid_shapes = {"L", "I", "T", "S"}
+        total_shape_cells = self.get_dimension() * 4
+        for i in range(len(self.board)):
+            for j in range(len(self.board)):
+                if self.board[i][j] in valid_shapes:
+                    if first_pos is None:
+                        first_pos = (i, j)
+                        break
+        if first_pos is None:
+            return False
+    
+        visited = set()
+        stack = [first_pos]
+        while stack:
+            x, y = stack.pop()
+            if (x, y) in visited:
+                continue
+            visited.add((x, y))
+            for nx, ny in self.adjacent_positions(x, y):
+                if (nx, ny) not in visited and self.board[nx][ny] in valid_shapes:
+                    stack.append((nx, ny))
+        
+        return len(visited) == total_shape_cells
 
 
     @staticmethod
@@ -215,6 +242,12 @@ class Board:
     def print(self):
         for region in self.get_region_list():
             region.print()
+        return
+
+    def prettyPrint(self):
+        """Imprime o tabuleiro de forma legível."""
+        for row in self.board:
+            print(" ".join(str(cell) if cell else "." for cell in row))
         return
     
     # TODO: outros metodos da classe Board
@@ -317,7 +350,6 @@ class Nuruomino(Problem):
         for region in state.board.region_list:
             if not region.is_occupied():
                 return False
-            
         return state.board.test_connected()
 
     def h(self, node: Node):
