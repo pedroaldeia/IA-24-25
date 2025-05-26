@@ -93,7 +93,7 @@ class Board:
         return self.region_list
     
     def get_shape(self, shape_name):
-        return base_shapes(shape_name)
+        return self.base_shapes[shape_name]
     
     def get_cell_tyle(self, x:int, y:int):
         return self.board[x][y]
@@ -153,6 +153,7 @@ class Board:
             if norm_region == sorted(shape):
                 return name
         return ""
+    
     
     def placeShape(self, shape: str, x: int, y: int):
         """
