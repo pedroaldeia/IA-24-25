@@ -26,11 +26,15 @@ class NuruominoState:
     
 class Region:
     """ Representação de uma área num Tabuleiro Nuruomino. """
+
     def __init__(self, cells, region_number):
         self.cells = cells
         self.filled = False
         self.number = region_number
         return
+    
+    def get_cells(self):
+        return self.cells
     
     def occupy_region(self):
         self.filled = True
@@ -279,20 +283,20 @@ class Nuruomino(Problem):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
 
-        pass
-        # available_regions = [] # Grupos sem peça
-        # four_pieces = [] # Grupos com 4 peças
-        # actions = []
-        # region_list = state.board.region_list
-        # length = len(region_list)
+        actions = []
+        region_actions = []
         
-        # para cada grupo
-            #para cada posição
-                # para cada peça
-                    # if testplaceshape
-                        # append da ação numa lista por grupo
-        #organizar as listas de forma a ficarem da mais pequena para a maior 
-        #meter tudo numa lista por ordem e dar return da lista
+        for region in state.board.get_region_list():
+            if not region.is_occupied():
+                for cell in region.get_cells():
+                    for shape in board.base_shapes.keys:
+                        if self.testPlaceShape():
+                            region_actions.append(Action(shape, cell[0], cell[1]))
+                actions.append(region_actions)
+                region_actions = []
+        
+        actions.sort(key=len)
+        return [item for sublist in actions for item in sublist]
         
 
     def result(self, state: NuruominoState, action:Action):
@@ -301,7 +305,7 @@ class Nuruomino(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
     
-        state.state.board.placeShape(action.shape, action)
+        state.board.placeShape(action.shape, action)
         return state
         
 
@@ -313,7 +317,8 @@ class Nuruomino(Problem):
         for region in state.board.region_list:
             if not region.is_occupied():
                 return False
-        return state.get_board().check_touch()
+            
+        return state.board.test_connected()
 
     def h(self, node: Node):
         """Função heuristica utilizada para a procura A*."""
