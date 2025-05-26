@@ -92,7 +92,7 @@ class Board:
         return self.region_list
     
     def get_shape(self, shape_name):
-        return self.base_shapes(shape_name)
+        return self.base_shapes[shape_name]
     
     def get_cell_tyle(self, x:int, y:int):
         return self.board[x][y]
@@ -155,14 +155,17 @@ class Board:
     
     def testPlaceShape(self, shape: str, x: int, y:int):
         """ Verifica se é possível meter uma peça no local """
-        shape_coordinates = self.get_shape()
+        shape_coordinates = self.get_shape(shape)
         placed_shape_coordinates = []
         tyle_tipe = self.get_cell_tyle(x, y)
+        dimension = self.dimension
         for i in range(3):
-            placed_shape_coordinates.append(x+shape_coordinates[i], y+shape_coordinates[i])
+            placed_shape_coordinates = (x+shape_coordinates[i][0], y+shape_coordinates[i][1])
 
-            if tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1]):
-                return False
+            if (placed_shape_coordinates[0] >= dimension or  placed_shape_coordinates[0] >= dimension 
+                or tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1])):
+                  return False
+            
         return True
     
     def placeShape(self, shape: str, x: int, y: int):
@@ -358,10 +361,11 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-board.get_region(1).occupy_region()
-board.print()
+print(board.testPlaceShape("L1", 5, 5))
+# board.get_region(1).occupy_region()
+# board.print()
 # print(Board.adjacent_regions(board, 3))
-problem = Nuruomino(board)
-initial_state = NuruominoState(board)
+# problem = Nuruomino(board)
+# initial_state = NuruominoState(board)
 
 #print(problem.actions(initial_state))
