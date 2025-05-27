@@ -93,7 +93,7 @@ class Board:
         return self.region_list
     
     def get_shape(self, shape_name):
-        return self.base_shapes[shape_name]
+        return base_shapes[shape_name]
     
     def get_cell_tyle(self, x:int, y:int):
         return self.board[x][y]
@@ -154,7 +154,7 @@ class Board:
                 return name
         return ""
     
-    def testPlaceShape(self, shape: str, x: int, y:int):
+    def test_shape_fit(self, shape: str, x: int, y:int):
         """ Verifica se é possível meter uma peça no local """
         shape_coordinates = self.get_shape(shape)
         placed_shape_coordinates = []
@@ -368,7 +368,7 @@ class Nuruomino(Problem):
 
 board = Board.parse_instance()
 
-for shape in board.base_shapes.keys():
+for shape in base_shapes.keys():
     print(shape, ":", board.testPlaceShape(shape, 0, 4))
 # board.get_region(1).occupy_region()
 # board.print()
