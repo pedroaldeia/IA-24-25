@@ -154,7 +154,6 @@ class Board:
                 return name
         return ""
     
-<<<<<<< HEAD
     def testPlaceShape(self, shape: str, x: int, y:int):
         """ Verifica se é possível meter uma peça no local """
         shape_coordinates = self.get_shape(shape)
@@ -169,8 +168,6 @@ class Board:
                   return False
             
         return True
-=======
->>>>>>> refs/remotes/origin/main
     
     def placeShape(self, shape: str, x: int, y: int):
         """
@@ -370,7 +367,6 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-<<<<<<< HEAD
 
 for shape in board.base_shapes.keys():
     print(shape, ":", board.testPlaceShape(shape, 0, 4))
@@ -379,12 +375,5 @@ for shape in board.base_shapes.keys():
 # print(Board.adjacent_regions(board, 3))
 # problem = Nuruomino(board)
 # initial_state = NuruominoState(board)
-=======
-board.get_region(1).occupy_region()
-board.print()
-problem = Nuruomino(board)
-print(problem.testPlaceShape("L3", 0, 0, board))
-initial_state = NuruominoState(board)
->>>>>>> refs/remotes/origin/main
 
 #print(problem.actions(initial_state))
