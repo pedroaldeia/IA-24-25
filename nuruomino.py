@@ -10,6 +10,8 @@
 from sys import stdin
 from search import *
 from utils import *
+import copy
+
 
 base_shapes = {
     "L1": [(0,0), (1,0), (2,0), (2,1)],
@@ -354,8 +356,17 @@ class Nuruomino(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
     
-        state.board.placeShape(action.shape, action.x, action.y)
-        return state
+        new_board_grid = copy.deepcopy(state.board.board)
+
+        new_region_list = []
+        for region in state.board.get_region_list():
+            new_region = copy.deepcopy(region)
+            new_region_list.append(new_region)
+
+        new_board = Board(new_board_grid, new_region_list)
+        new_board.placeShape(action.shape, action.x, action.y)
+
+        return NuruominoState(new_board)
         
 
     def goal_test(self, state: NuruominoState):
