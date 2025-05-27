@@ -98,7 +98,7 @@ class Board:
         return base_shapes[shape_name]
     
     def get_cell_tyle(self, x:int, y:int):
-        return self.board[x][y]
+        return self.board[y][x]
     
     def place_tyle(self, tyle, x:int, y:int):
         self.board[x][y] = tyle
@@ -377,6 +377,7 @@ class Nuruomino(Problem):
         for region in state.board.region_list:
             if not region.is_occupied():
                 return False
+        print("Connected!!!!!")
         return state.board.test_connected()
 
     def h(self, node: Node):
@@ -399,7 +400,11 @@ class Nuruomino(Problem):
 board = Board.parse_instance()
 # Criar uma instância de Nuruomino:
 problem = Nuruomino(NuruominoState(board))
-# Obter o nó solução usando a procura em profundidade:
+
+# print(problem.testPlaceShape("I1", 5, 2, board))
+# print(board.placeShape("I1", 5, 2))
+# board.prettyPrint()
+# # Obter o nó solução usando a procura em profundidade:
 goal_node = depth_first_tree_search(problem)
 # Verificar se foi atingida a solução
 if goal_node != None:
