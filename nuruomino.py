@@ -80,7 +80,7 @@ class Board:
     def __init__(self, board, region_list:list):
         self.board = board
         self.region_list = region_list
-        self.dimension = len(region_list)
+        self.dimension = len(board)
 
     def get_board(self) -> list:
         return self.board
@@ -162,8 +162,8 @@ class Board:
         for i in range(3):
             placed_shape_coordinates = (x+shape_coordinates[i][0], y+shape_coordinates[i][1])
 
-            if (placed_shape_coordinates[0] >= dimension or  placed_shape_coordinates[0] >= dimension 
-                or tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1])):
+            if (placed_shape_coordinates[0] >= dimension or  placed_shape_coordinates[1] >= dimension 
+                 or tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1])):
                   return False
             
         return True
@@ -361,7 +361,9 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
-print(board.testPlaceShape("L1", 5, 5))
+
+for shape in board.base_shapes.keys():
+    print(shape, ":", board.testPlaceShape(shape, 0, 4))
 # board.get_region(1).occupy_region()
 # board.print()
 # print(Board.adjacent_regions(board, 3))
