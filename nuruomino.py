@@ -101,7 +101,7 @@ class Board:
         return self.board[y][x]
     
     def place_tyle(self, tyle, x:int, y:int):
-        self.board[x][y] = tyle
+        self.board[y][x] = tyle
         return
     
     def get_dimension(self):
@@ -133,8 +133,8 @@ class Board:
         adj_positions = self.adjacent_positions(row, col)
         result = []
         for x,y in adj_positions:
-            if self.board[x][y]:
-                result.append(self.board[x][y])
+            if self.board[y][x]:
+                result.append(self.board[y][x])
         return result
     
     def getValue(self, row:int, col:int) -> int:
