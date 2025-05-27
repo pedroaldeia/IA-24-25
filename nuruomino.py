@@ -20,8 +20,8 @@ base_shapes = {
     "L6": [(0,0), (1,0), (1,1), (1,2)],
     "L7": [(0,2), (1,0), (1,1), (1,2)],
     "L8": [(0,2), (0,1), (0,0), (1,2)],
-    "I1": [(0,0), (1,0), (2,0), (3,0)],
-    "I2": [(0,0), (0,1), (0,2), (0,3)],
+    "I1": [(0,0), (0,1), (0,2), (0,3)],
+    "I2": [(0,0), (1,0), (2,0), (3,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
     "T2": [(0,1), (1,0), (1,1), (2,1)],
     "T3": [(0,1), (1,0), (1,1), (1,2)],
@@ -367,9 +367,13 @@ class Nuruomino(Problem):
         pass
 
 board = Board.parse_instance()
+board.place_tyle("I", 0, 4)
+problem = Nuruomino(NuruominoState(board))
+
+
 
 for shape in base_shapes.keys():
-    print(shape, ":", board.testPlaceShape(shape, 0, 4))
+    print(shape, ":", problem.testPlaceShape(shape, 0, 0, problem.state.board))
 # board.get_region(1).occupy_region()
 # board.print()
 # print(Board.adjacent_regions(board, 3))
