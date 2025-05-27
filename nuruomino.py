@@ -260,6 +260,7 @@ class Nuruomino(Problem):
     def __init__(self, state:NuruominoState):
         """O construtor especifica o estado inicial."""
         self.state = state
+        super().__init__(NuruominoState(state.board))
         pass 
 
     def testPlaceShape(self, shape: str, x: int, y:int, board: Board) -> bool:
@@ -328,11 +329,15 @@ class Nuruomino(Problem):
         actions = []
         region_actions = []
         
+        # state.board.print()
+        # print(state.board.get_region_list())
+        # print(state.board)
+        # print(state)
         for region in state.board.get_region_list():
             if not region.is_occupied():
                 for cell in region.get_cells():
-                    for shape in base_shapes.keys:
-                        if self.testPlaceShape():
+                    for shape in base_shapes.keys():
+                        if self.testPlaceShape(shape, cell[0], cell[1], state.board):
                             region_actions.append(Action(shape, cell[0], cell[1]))
                 actions.append(region_actions)
                 region_actions = []
@@ -347,7 +352,7 @@ class Nuruomino(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
     
-        state.board.placeShape(action.shape, action)
+        state.board.placeShape(action.shape, action.x, action.y)
         return state
         
 
@@ -366,10 +371,10 @@ class Nuruomino(Problem):
         # TODO
         pass
 
-board = Board.parse_instance()
+# board = Board.parse_instance()
 
-for shape in base_shapes.keys():
-    print(shape, ":", board.testPlaceShape(shape, 0, 4))
+# for shape in base_shapes.keys():
+#     print(shape, ":", board.testPlaceShape(shape, 0, 4))
 # board.get_region(1).occupy_region()
 # board.print()
 # print(Board.adjacent_regions(board, 3))
@@ -377,3 +382,12 @@ for shape in base_shapes.keys():
 # initial_state = NuruominoState(board)
 
 #print(problem.actions(initial_state))
+
+board = Board.parse_instance()
+# Criar uma instância de Nuruomino:
+problem = Nuruomino(NuruominoState(board))
+# Obter o nó solução usando a procura em profundidade:
+goal_node = depth_first_tree_search(problem)
+# Verificar se foi atingida a solução
+print("Is goal?", problem.goal_test(goal_node.state))
+print("Solution:\n", goal_node.state.board.print(), sep="")
