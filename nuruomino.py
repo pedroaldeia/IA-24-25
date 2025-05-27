@@ -177,10 +177,12 @@ class Board:
         Retorna True se a colocação foi bem-sucedida, ou False se falhar (fora dos limites ou sobreposição).
         """
         coords = [(x + dx, y + dy) for dx, dy in base_shapes[shape]]
+        region = self.get_region(self.get_cell_tyle(coords[0][0], coords[0][1]))
         value = shape[0]
         for x, y in coords:
             self.board[y][x] = value
-        return True # falta implementar
+        region.occupy_region()
+        return True
     
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
