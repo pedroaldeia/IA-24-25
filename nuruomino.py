@@ -280,7 +280,7 @@ class Nuruomino(Problem):
             potential_coords.append((nx, ny))
 
         ref_cell_type = board.get_cell_tyle(x, y)
-        if not isinstance(ref_cell_type, int):
+        if not isinstance(ref_cell_type, int) or board.get_region(ref_cell_type).is_occupied():
             return False
 
         for pc_x, pc_y in potential_coords:
@@ -347,7 +347,9 @@ class Nuruomino(Problem):
                 region_actions = []
         
         actions.sort(key=len)
-        return [item for sublist in actions for item in sublist]
+        returnList = [item for sublist in actions for item in sublist]
+        print(returnList)
+        return returnList
         
 
     def result(self, state: NuruominoState, action:Action):
@@ -364,6 +366,7 @@ class Nuruomino(Problem):
             new_region_list.append(new_region)
 
         new_board = Board(new_board_grid, new_region_list)
+        # print(new_region_list[2].is_occupied())
         new_board.placeShape(action.shape, action.x, action.y)
 
         return NuruominoState(new_board)
@@ -377,7 +380,7 @@ class Nuruomino(Problem):
         for region in state.board.region_list:
             if not region.is_occupied():
                 return False
-        print("Connected!!!!!")
+        print("THIS BOARD HAS ALL REGIONS OCCUPIED!")
         return state.board.test_connected()
 
     def h(self, node: Node):
