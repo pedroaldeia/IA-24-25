@@ -260,11 +260,9 @@ class Board:
 
     def prettyPrint(self):
         """Imprime o tabuleiro de forma legível."""
-        board_lines = []
+        print("NEW BOARD:")
         for row in self.board:
-            board_lines.append("	".join(str(cell) for cell in row))
-        print("\n".join(board_lines), end="")
-    
+            print(" ".join(str(cell) if cell else "." for cell in row))
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
