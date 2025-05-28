@@ -75,6 +75,9 @@ class Action:
         self.shape = shape
         self.x = x
         self.y = y
+    
+    def print(self):
+        print(f"(Action; shape: {self.shape}; x: {self.x}; y: {self.y};)")
 
 class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
@@ -190,29 +193,32 @@ class Board:
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
         first_pos = None
         valid_shapes = {"L", "I", "T", "S"}
-        total_shape_cells = self.get_dimension() * 4
-        for i in range(len(self.board)):
-            for j in range(len(self.board)):
-                if self.board[i][j] in valid_shapes:
-                    if first_pos is None:
-                        first_pos = (i, j)
-                        break
+        total_pieces_on_board = (self.dimension-1) * 4
+        for r in range(self.dimension):
+            for c in range(self.dimension):
+                if self.board[r][c] in valid_shapes:
+                    first_pos = (r, c)
+                    break
+            if first_pos:
+                break
         if first_pos is None:
             return False
-    
         visited = set()
         stack = [first_pos]
-        while stack:
-            x, y = stack.pop()
-            if (x, y) in visited:
-                continue
-            visited.add((x, y))
-            for nx, ny in self.adjacent_positions(x, y):
-                if (nx, ny) not in visited and self.board[nx][ny] in valid_shapes:
-                    stack.append((nx, ny))
-        
-        return len(visited) == total_shape_cells
+        count_pieces = 0
 
+        while stack:
+            r, c = stack.pop()
+            if (r, c) in visited:
+                continue
+            visited.add((r, c))
+            count_pieces += 1
+
+            for nr, nc in self.adjacent_positions(r, c):
+                if (nr, nc) not in visited and self.board[nr][nc] in valid_shapes:
+                    stack.append((nr, nc))
+        
+        return count_pieces == total_pieces_on_board
 
     @staticmethod
     def parse_instance():
@@ -297,21 +303,28 @@ class Nuruomino(Problem):
             return False
         return True
 
-    def check_2x2(self, new_coords: list, board) -> bool:
-        filled_cells = set()
-        for r in range(len(board.board)):
-            for c in range(len(board.board)):
-                if not isinstance(board.board[r][c], int):
-                    filled_cells.add((r, c))
-        filled_cells.update(new_coords)
-        board_size = len(board.board)
-        for r in range(board_size - 1):
-            for c in range(board_size - 1):
-                if ((r, c) in filled_cells and
-                    (r + 1, c) in filled_cells and
-                    (r, c + 1) in filled_cells and
-                    (r + 1, c + 1) in filled_cells):
-                    return True
+    def check_2x2(self, coords, boardObj) -> bool:
+        options = {"L", "I", "T", "S"}
+        board = boardObj.board
+        board_len = boardObj.get_dimension()
+
+        def is_invalid_square(x, y):
+            positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
+            if any(px < 0 or py < 0 or px >= board_len or py >= board_len for px, py in positions):
+                return False 
+            count = 0
+            for px, py in positions:
+                if (px, py) in coords: 
+                    count += 1
+                else: 
+                    val = board[py][px]
+                    if val in options:
+                        count += 1
+            return count == 4 
+        for x_coord, y_coord in coords:
+            for dx, dy in [(0, 0), (-1, 0), (0, -1), (-1, -1)]:
+                if is_invalid_square(x_coord + dx, y_coord + dy):
+                    return True 
         return False
 
     def check_no_touch_same_type(self, shape_name: str, new_coords: list, board) -> bool:
@@ -412,4 +425,4 @@ goal_node = depth_first_tree_search(problem)
 # Verificar se foi atingida a solução
 if goal_node != None:
     print("Is goal?", problem.goal_test(goal_node.state))
-    print("Solution:\n", goal_node.state.board.print(), sep="")
+    print("Solution:\n", goal_node.state.board.prettyPrint(), sep="")
