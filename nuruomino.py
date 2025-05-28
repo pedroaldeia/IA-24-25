@@ -421,4 +421,5 @@ goal_node = depth_first_tree_search(problem)
 # Verificar se foi atingida a solução
 if goal_node != None:
     print("Is goal?", problem.goal_test(goal_node.state))
-    print("Solution:\n", goal_node.state.board.prettyPrint(), sep="")
+    print(f"Solution: ")
+    goal_node.state.board.prettyPrint()
