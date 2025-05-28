@@ -260,9 +260,10 @@ class Board:
 
     def prettyPrint(self):
         """Imprime o tabuleiro de forma legível."""
+        board_lines = []
         for row in self.board:
-            print(" ".join(str(cell) if cell else "." for cell in row))
-        return
+            board_lines.append("	".join(str(cell) for cell in row))
+        print("\n".join(board_lines), end="")
     
     # TODO: outros metodos da classe Board
 
@@ -420,6 +421,4 @@ problem = Nuruomino(NuruominoState(board))
 goal_node = depth_first_tree_search(problem)
 # Verificar se foi atingida a solução
 if goal_node != None:
-    print("Is goal?", problem.goal_test(goal_node.state))
-    print(f"Solution: ")
     goal_node.state.board.prettyPrint()
