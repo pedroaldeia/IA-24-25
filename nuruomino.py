@@ -54,6 +54,15 @@ class Region:
         self.cells = cells
         self.filled = False
         self.number = region_number
+        self.possible_shapes = set(base_shapes.keys())
+        return
+    
+    def get_possible_shapes(self):
+        return self.possible_shapes
+    
+    def add_possible_shapes(self, shapes:list):
+        for shape in shapes:
+            self.possible_shapes.add(shape)
         return
     
     def get_cells(self):
@@ -261,16 +270,13 @@ class Nuruomino(Problem):
             potential_coords.append((nx, ny))
 
         ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
-        if not isinstance(ref_cell_type, int) or board.get_region(ref_cell_type).is_occupied():
+        if not isinstance(ref_cell_type, int):
             return False
 
         for pc_x, pc_y in potential_coords:
             current_cell_value = board.get_cell_tyle(pc_x, pc_y)
             # Garante que a peça pertence à mesma região
             if current_cell_value != ref_cell_type:
-                return False
-            # A peça não pode cobrir uma célula já ocupada por outra peça.
-            if not isinstance(current_cell_value, int):
                 return False
         if self.check_2x2(potential_coords, board):
             return False
@@ -280,7 +286,7 @@ class Nuruomino(Problem):
 
     def check_2x2(self, coords, boardObj) -> bool:
         board = boardObj.board
-        board_len = boardObj.get_dimension()
+        board_len = boardObj.dimension
 
         def is_invalid_square(x, y):
             positions = [(x, y), (x+1, y), (x, y+1), (x+1, y+1)]
@@ -288,13 +294,11 @@ class Nuruomino(Problem):
                 return False 
             count = 0
             for px, py in positions:
-                if (px, py) in coords: 
+                if (px, py) in coords or isinstance(board[py][px], str):
                     count += 1
-                else: 
-                    val = board[py][px]
-                    if isinstance(val, str):
-                        count += 1
-            return count == 4 
+                else:
+                    return False
+            return count == 4
         for x_coord, y_coord in coords:
             for dx, dy in [(0, 0), (-1, 0), (0, -1), (-1, -1)]:
                 if is_invalid_square(x_coord + dx, y_coord + dy):
@@ -318,6 +322,7 @@ class Nuruomino(Problem):
         partir do estado passado como argumento."""
 
         actions = []
+        regionPossibleShapes = []
         
         # state.board.print()
         # print(state.board.get_region_list())
@@ -325,10 +330,19 @@ class Nuruomino(Problem):
         # print(state)
         for region in state.board.get_region_list():
             if not region.is_occupied():
+                regionPossibleShapes = region.get_possible_shapes()
                 for cell in region.get_cells():
-                    for shape in base_shapes.keys():
-                        if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                            actions.append(Action(shape, cell[0], cell[1]))
+                    if regionPossibleShapes:
+                        for shape in regionPossibleShapes:
+                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
+                                actions.append(Action(shape, cell[0], cell[1]))
+                    else:
+                        for shape in base_shapes.keys():
+                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
+                                actions.append(Action(shape, cell[0], cell[1]))
+                                regionPossibleShapes.append(shape)
+            if not regionPossibleShapes:
+                region.add_possible_shapes(regionPossibleShapes)
         # for i in returnList:
         #     i.print()
         return actions
