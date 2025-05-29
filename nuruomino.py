@@ -144,36 +144,6 @@ class Board:
         """Devolve o valor da célula na posição (row, col)."""
         return self.board[row][col]
     
-    def normalize_region(self, region_cells) -> list:
-        """Normaliza a região para facilitar a comparação com as formas base."""
-        min_row = min(x for x, y in region_cells)
-        min_col = min(y for x, y in region_cells)
-        return sorted([(x - min_row, y - min_col) for x, y in region_cells])
-
-    def matchShape(self, region_cells) -> str:
-        """Verifica se a região normalizada corresponde a alguma das formas base.
-        Retorna o nome da forma se encontrar correspondência, ou string vazia."""
-        norm_region = self.normalize_region(region_cells)
-        for name, shape in base_shapes.items():
-            if norm_region == sorted(shape):
-                return name
-        return ""
-    
-    def test_shape_fit(self, shape: str, x: int, y:int):
-        """ Verifica se é possível meter uma peça no local """
-        shape_coordinates = self.get_shape(shape)
-        placed_shape_coordinates = []
-        tyle_tipe = self.get_cell_tyle(x, y)
-        dimension = self.dimension
-        for i in range(3):
-            placed_shape_coordinates = (x+shape_coordinates[i][0], y+shape_coordinates[i][1])
-
-            if (placed_shape_coordinates[0] >= dimension or  placed_shape_coordinates[1] >= dimension 
-                 or tyle_tipe != self.get_cell_tyle(placed_shape_coordinates[0], placed_shape_coordinates[1])):
-                  return False
-            
-        return True
-    
     def placeShape(self, shape: str, x: int, y: int):
         """
         Coloca a forma especificada no tabuleiro a partir da posição (start_x, start_y).
