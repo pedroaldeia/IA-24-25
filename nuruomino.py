@@ -266,9 +266,12 @@ class Board:
 
     def prettyPrint(self):
         """Imprime o tabuleiro de forma legível."""
-        print("NEW BOARD:")
-        for row in self.board:
-            print(" ".join(str(cell) if cell else "." for cell in row))
+        for i, row in enumerate(self.board):
+            line = "\t".join(str(cell) if cell else "." for cell in row)
+            if i < len(self.board) - 1:
+                print(line)
+            else:
+                print(line, end="")
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
@@ -278,7 +281,7 @@ class Nuruomino(Problem):
         super().__init__(NuruominoState(state.board))
         pass 
 
-    def testPlaceShape(self, shape: str, x: int, y:int, board: Board) -> bool:
+    def testPlaceShape(self, shape: str, x: int, y: int, board: Board) -> bool:
         """ Verifica se é possível meter uma peça no local """
         board_size = len(board.get_board())
         shape_coordinates = base_shapes[shape]
@@ -290,7 +293,7 @@ class Nuruomino(Problem):
                 return False
             potential_coords.append((nx, ny))
 
-        ref_cell_type = board.get_cell_tyle(x, y)
+        ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
         if not isinstance(ref_cell_type, int) or board.get_region(ref_cell_type).is_occupied():
             return False
 
@@ -365,7 +368,10 @@ class Nuruomino(Problem):
                 region_actions = []
         
         actions.sort(key=len)
-        return [item for sublist in actions for item in sublist]
+        returnList = [item for sublist in actions for item in sublist]
+        # for i in returnList:
+        #     i.print()
+        return returnList
         
 
     def result(self, state: NuruominoState, action:Action):
@@ -418,7 +424,6 @@ board = Board.parse_instance()
 # Criar uma instância de Nuruomino:
 problem = Nuruomino(NuruominoState(board))
 
-# print(problem.testPlaceShape("I1", 5, 2, board))
 # print(board.placeShape("I1", 5, 2))
 # board.prettyPrint()
 # # Obter o nó solução usando a procura em profundidade:
