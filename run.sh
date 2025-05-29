@@ -2,13 +2,13 @@
 
 INPUT_DIR="sample-nuruominoboards"
 OUTPUT_DIR="output"
+TIME_LIMIT=2  # seconds
 
 mkdir -p "$OUTPUT_DIR"
 
-# ANSI color codes for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 for input_file in "$INPUT_DIR"/*.txt; do
     filename=$(basename -- "$input_file")
@@ -19,22 +19,29 @@ for input_file in "$INPUT_DIR"/*.txt; do
     echo "Running nuruomino.py with input: $input_file"
     echo "Output will be saved to: $output_file"
 
-    python3 nuruomino.py < "$input_file" > "$output_file"
+    # Run with timeout
+    # For GNU timeout (Linux):
+    if gtimeout $TIME_LIMIT python3 nuruomino.py < "$input_file" > "$output_file"; then
+        # Finished within time limit
+        if [[ ! -f "$reference_output" ]]; then
+            echo -e "${RED}Reference output missing: $reference_output${NC}"
+            echo "Skipping comparison for $filename"
+            echo "-------------------------------------"
+            continue
+        fi
 
-    # Check if reference output file exists
-    if [[ ! -f "$reference_output" ]]; then
-        echo -e "${RED}Reference output file missing: $reference_output${NC}"
-        echo "Skipping comparison for $filename"
-        echo "-------------------------------------"
-        continue
-    fi
-
-    # Compare generated output with reference output
-    if diff -q "$reference_output" "$output_file" > /dev/null; then
-        echo -e "${GREEN}✅ Test PASSED for $filename${NC}"
+        if diff -q "$reference_output" "$output_file" > /dev/null; then
+            echo -e "${GREEN}✅ Test PASSED for $filename${NC}"
+        else
+            echo -e "${RED}❌ Test FAILED for $filename${NC}"
+        fi
     else
-        echo -e "${RED}❌ Test FAILED for $filename${NC}"
+        # timeout exited with non-zero = time limit exceeded or error
+        echo -e "${RED}⏰ Time limit exceeded for $filename${NC}"
+        # Optional: remove partial output file if you want
+        # rm -f "$output_file"
     fi
+
     echo "-------------------------------------"
 done
 
