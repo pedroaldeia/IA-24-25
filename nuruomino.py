@@ -318,7 +318,6 @@ class Nuruomino(Problem):
         partir do estado passado como argumento."""
 
         actions = []
-        region_actions = []
         
         # state.board.print()
         # print(state.board.get_region_list())
@@ -329,15 +328,10 @@ class Nuruomino(Problem):
                 for cell in region.get_cells():
                     for shape in base_shapes.keys():
                         if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                            region_actions.append(Action(shape, cell[0], cell[1]))
-                actions.append(region_actions)
-                region_actions = []
-        
-        actions.sort(key=len)
-        returnList = [item for sublist in actions for item in sublist]
+                            actions.append(Action(shape, cell[0], cell[1]))
         # for i in returnList:
         #     i.print()
-        return returnList
+        return actions
         
 
     def result(self, state: NuruominoState, action:Action):
