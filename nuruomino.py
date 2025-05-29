@@ -162,11 +162,10 @@ class Board:
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
         first_pos = None
-        valid_shapes = {"L", "I", "T", "S"}
         
         for r in range(self.dimension):
             for c in range(self.dimension):
-                if self.board[r][c] in valid_shapes:
+                if not isinstance(self.board[r][c], int):
                     first_pos = (r, c)
                     break
             if first_pos:
@@ -185,13 +184,13 @@ class Board:
             count_pieces += 1
 
             for nr, nc in self.adjacent_positions(r, c):
-                if (nr, nc) not in visited and self.get_cell_tyle(nc, nr) in valid_shapes:
+                if (nr, nc) not in visited and not isinstance(self.get_cell_tyle(nc, nr), int):
                     stack.append((nr, nc))
         
         total_pieces_on_board = 0
         for r in range(self.dimension):
             for c in range(self.dimension):
-                if self.board[r][c] in valid_shapes:
+                if not isinstance(self.board[r][c], int):
                     total_pieces_on_board += 1
 
         return count_pieces == total_pieces_on_board
