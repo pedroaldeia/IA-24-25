@@ -124,7 +124,7 @@ class Board:
     def adjacent_positions(self, row:int, col:int) -> list:
         """Devolve as posições adjacentes à região, em todas as direções, excluindo diagonais."""
         result = []
-        size = len(self.board)
+        size = self.dimension 
         for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
             new_row, new_col = row + dx, col + dy
             if 0 <= new_row < size and 0 <= new_col < size:
@@ -162,14 +162,15 @@ class Board:
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
         first_pos = None
-        
+        total_pieces_on_board = 0
+
         for r in range(self.dimension):
             for c in range(self.dimension):
                 if not isinstance(self.board[r][c], int):
-                    first_pos = (r, c)
-                    break
-            if first_pos:
-                break
+                    if first_pos is None:
+                        first_pos = (r, c)
+                    total_pieces_on_board += 1
+
         if first_pos is None:
             return False
         visited = set()
@@ -182,16 +183,9 @@ class Board:
                 continue
             visited.add((r, c))
             count_pieces += 1
-
             for nr, nc in self.adjacent_positions(r, c):
-                if (nr, nc) not in visited and not isinstance(self.get_cell_tyle(nc, nr), int):
+                if (nr, nc) not in visited and not isinstance(self.board[nr][nc], int):
                     stack.append((nr, nc))
-        
-        total_pieces_on_board = 0
-        for r in range(self.dimension):
-            for c in range(self.dimension):
-                if not isinstance(self.board[r][c], int):
-                    total_pieces_on_board += 1
 
         return count_pieces == total_pieces_on_board
 
@@ -241,6 +235,10 @@ class Board:
                 print(line)
             else:
                 print(line, end="")
+        # print("NEW BOARD:")
+        # for i, row in enumerate(self.board):
+        #     line = " ".join(f"{str(cell) if cell else '.':>2}" for cell in row)
+        #     print(line)
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
@@ -252,7 +250,7 @@ class Nuruomino(Problem):
 
     def testPlaceShape(self, shape: str, x: int, y: int, board: Board) -> bool:
         """ Verifica se é possível meter uma peça no local """
-        board_size = len(board.get_board())
+        board_size = board.dimension
         shape_coordinates = base_shapes[shape]
         
         potential_coords = []
@@ -281,7 +279,6 @@ class Nuruomino(Problem):
         return True
 
     def check_2x2(self, coords, boardObj) -> bool:
-        options = {"L", "I", "T", "S"}
         board = boardObj.board
         board_len = boardObj.get_dimension()
 
@@ -295,7 +292,7 @@ class Nuruomino(Problem):
                     count += 1
                 else: 
                     val = board[py][px]
-                    if val in options:
+                    if isinstance(val, str):
                         count += 1
             return count == 4 
         for x_coord, y_coord in coords:
@@ -374,9 +371,7 @@ class Nuruomino(Problem):
 
     def h(self, node: Node):
         """Função heuristica utilizada para a procura A*."""
-        # TODO
         pass
-
 # board = Board.parse_instance()
 
 # for shape in base_shapes.keys():
