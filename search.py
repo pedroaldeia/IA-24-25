@@ -227,6 +227,7 @@ def depth_first_graph_search(problem):
     explored = set()
     while frontier:
         node = frontier.pop()
+        # node.state.board.prettyPrint()
         if problem.goal_test(node.state):
             return node
         explored.add(node.state)
