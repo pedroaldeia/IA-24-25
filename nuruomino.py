@@ -234,7 +234,7 @@ class Board:
                 board[row].append(col_int)
                 while len(region_cell_lists) < col_int:
                     region_cell_lists.append([])
-                region_cell_lists[col_int - 1].append((row, col))
+                region_cell_lists[col_int - 1].append((col, row))
             line = stdin.readline().split()
 
         i = 1
@@ -253,16 +253,19 @@ class Board:
 
     def prettyPrint(self):
         """Imprime o tabuleiro de forma legível."""
-        for i, row in enumerate(self.board):
-            line = "\t".join(str(cell) if cell else "." for cell in row)
-            if i < len(self.board) - 1:
-                print(line)
-            else:
-                print(line, end="")
-        # print("NEW BOARD:")
         # for i, row in enumerate(self.board):
-        #     line = " ".join(f"{str(cell) if cell else '.':>2}" for cell in row)
-        #     print(line)
+        #     line = "\t".join(str(cell) if cell else "." for cell in row)
+        #     if i < len(self.board) - 1:
+        #         print(line)
+        #     else:
+        #         print(line, end="")
+        # print("NEW BOARD:")
+        for i, row in enumerate(self.board):
+            line = "\t".join(str(cell) if cell is not None else 'I' for cell in row)
+            if i < len(self.board) - 1:  # Not the last row
+                print(line)
+            else:  # Last row
+                print(line, end='')
     # TODO: outros metodos da classe Board
 
 class Nuruomino(Problem):
@@ -358,8 +361,9 @@ class Nuruomino(Problem):
                             if self.testPlaceShape(shape, cell[0], cell[1], state.board):
                                 actions.append(Action(shape, cell[0], cell[1]))
                                 regionPossibleShapes.append(shape)
-            if not regionPossibleShapes:
-                region.add_possible_shapes(regionPossibleShapes)
+                if not regionPossibleShapes:
+                    region.add_possible_shapes(regionPossibleShapes)
+                break
         # for i in returnList:
         #     i.print()
         return actions
