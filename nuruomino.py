@@ -346,11 +346,18 @@ class Nuruomino(Problem):
         # print(state.board.get_region_list())
         # print(state.board)
         # print(state)
+
+        # FAZER ACTIONS INTELIGENTE APENAS DEVOLVENDO AÇÕES PARA AS REGIÕES MAIS PEQUENA
+        # Pensar bem no deep copy. VEr o zé lopes
+
         occupied_list = state.board.get_occupied_list()
         for region in state.board.get_region_list():
+            # print("Searching region", region.number)
             occupied_list = state.board.get_occupied_list()
             if not occupied_list[region.number-1]:
+                # print("Region", region.number, "not occupied")
                 regionPossibleShapes = region.get_possible_shapes()
+                # print("Region cells:", region.get_cells())
                 for cell in region.get_cells():
                     if regionPossibleShapes:
                         for shape in regionPossibleShapes:
@@ -366,6 +373,9 @@ class Nuruomino(Problem):
                 break
         # for i in returnList:
         #     i.print()
+        # for action in actions:
+        #     print("I am in region:", board.get_cell_tyle(action.x, action.y)) 
+        #     action.print()
         return actions
         
 
