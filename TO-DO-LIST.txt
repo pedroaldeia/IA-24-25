@@ -8,3 +8,7 @@ ideias:
     - jogadas que mantêm ligação
     - número de ilhas
     - ir verificando se alguma região fica com espaço menor do que 4 (quando estivermos a meter os X)
+
+ideia:
+    - iterar uma vez o possible shapes para verificar que peças é que podem caber em cada sítio
+    - verificar se 

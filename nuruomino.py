@@ -54,15 +54,19 @@ class Region:
         self.cells = cells
         self.filled = False
         self.number = region_number
-        self.possible_shapes = set(base_shapes.keys())
+        self.possible_shapes = set(base_shapes)
+        #self.possible_actions = set()
         return
+    
     
     def get_possible_shapes(self):
         return self.possible_shapes
     
-    def add_possible_shapes(self, shapes:list):
-        for shape in shapes:
-            self.possible_shapes.add(shape)
+    def add_possible_shapes(self, shapes):
+        if isinstance(shapes, list):
+            for shape in shapes:
+                self.possible_shapes.add(shape)
+        else: self.possible_shapes.add(shapes)
         return
     
     def get_cells(self):
@@ -96,6 +100,16 @@ class Board:
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
+
+    def init_regions(self, region_list):
+
+        for region in region_list():
+                for cell in region.get_cells():
+                    for shape in base_shapes:
+                        if self.test_shape_fit(shape, cell[0], cell[1]):
+                            self.add_possible_shapes(shape)
+                            #self.add_possible_action(action)
+        return
 
     def get_board(self) -> list:
         return self.board
@@ -168,6 +182,28 @@ class Board:
         region.occupy_region()
         return True
     
+    def test_shape_fit(self, shape, x, y):
+        board_size = self.dimension
+        shape_coordinates = base_shapes[shape]
+        
+        potential_coords = []
+        for dx, dy in shape_coordinates:
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < board_size and 0 <= ny < board_size):
+                return False
+            potential_coords.append((nx, ny))
+
+        ref_cell_type = self.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
+        if not isinstance(ref_cell_type, int):
+            return False
+
+        for pc_x, pc_y in potential_coords:
+            current_cell_value = self.get_cell_tyle(pc_x, pc_y)
+            # Garante que a peça pertence à mesma região
+            if current_cell_value != ref_cell_type:
+                return False
+        return True
+
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
         first_pos = None
@@ -331,6 +367,8 @@ class Nuruomino(Problem):
         for region in state.board.get_region_list():
             if not region.is_occupied():
                 regionPossibleShapes = region.get_possible_shapes()
+                if(len(regionPossibleShapes) == 0):
+                    return []
                 for cell in region.get_cells():
                     if regionPossibleShapes:
                         for shape in regionPossibleShapes:
