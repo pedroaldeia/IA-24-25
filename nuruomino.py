@@ -63,13 +63,24 @@ class Region:
         self.cells = cells
         self.filled = False
         self.number = region_number
-        self.possible_shapes = set(base_shapes)
-        #self.possible_actions = set()
+        self.possible_shapes = set()
+        self.possible_actions = set()
         return
     
     
     def get_possible_shapes(self):
         return self.possible_shapes
+    
+    def get_possible_actions(self):
+        return self.possible_actions
+    
+    def add_possible_action(self, action):
+        self.possible_actions.add(action)
+        return
+    
+    def remove_possible_action(self, action):
+        self.possible_actions.remove(action)
+        return
     
     def add_possible_shapes(self, shapes):
         if isinstance(shapes, list):
@@ -111,14 +122,18 @@ class Board:
         self.dimension = len(board)
         self.occupied_list = occupied_list 
 
-    def init_regions(self, region_list):
+    def init_regions(self):
 
-        for region in region_list():
+        for region in self.region_list:
+                #print("region: ", region.number)
+                #print("oye")
                 for cell in region.get_cells():
                     for shape in base_shapes:
                         if self.test_shape_fit(shape, cell[0], cell[1]):
-                            self.add_possible_shapes(shape)
-                            #self.add_possible_action(action)
+                            #region.add_possible_shapes(shape)
+                            action = Action(shape, cell[0], cell[1])
+                            #action.print()
+                            region.add_possible_action(action)
         return
 
     def get_board(self) -> list:
@@ -386,22 +401,17 @@ class Nuruomino(Problem):
         for region in state.board.get_region_list():
             occupied_list = state.board.get_occupied_list()
             if not occupied_list[region.number-1]:
-                regionPossibleShapes = region.get_possible_shapes()
-                if(len(regionPossibleShapes) == 0):
-                    return []
-                for cell in region.get_cells():
-                    if regionPossibleShapes:
-                        for shape in regionPossibleShapes:
-                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                                actions.append(Action(shape, cell[0], cell[1]))
+                regionPossibleActions = region.get_possible_actions()
+                to_remove = []
+                for action in regionPossibleActions:
+                    if self.testPlaceShape(action.shape, action.x, action.y, state.board):
+                        actions.append(action)
                     else:
-                        for shape in base_shapes.keys():
-                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                                actions.append(Action(shape, cell[0], cell[1]))
-                                regionPossibleShapes.append(shape)
-                if not regionPossibleShapes:
-                    region.add_possible_shapes(regionPossibleShapes)
-                break
+                        to_remove.append(action)
+                if(len(regionPossibleActions) == 0):
+                    return []
+                for action in to_remove:
+                    region.remove_possible_action(action)
         # for i in returnList:
         #     i.print()
         return actions
@@ -416,7 +426,13 @@ class Nuruomino(Problem):
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = copy.deepcopy(state.board.occupied_list)
 
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list)
+        new_region_list = []
+        for region in state.board.get_region_list():
+            new_region = copy.deepcopy(region)
+            new_region_list.append(new_region)
+
+
+        new_board = Board(new_board_grid, new_region_list, new_occupied_list)
         new_board.placeShape(action.shape, action.x, action.y)
 
         return NuruominoState(new_board)
@@ -449,6 +465,7 @@ class Nuruomino(Problem):
 #print(problem.actions(initial_state))
 
 board = Board.parse_instance()
+board.init_regions()
 # Criar uma instância de Nuruomino:
 problem = Nuruomino(NuruominoState(board))
 
