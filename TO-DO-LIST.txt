@@ -1,0 +1,10 @@
+problemas por agora: 
+
+- 2x2 não está a reconhecer alguns quadrados ou então não está a correr no sítio certo
+- existem ações que estão a ser excluídas mas que são posssíveis, pode ser do 2x2 ou de outro teste no testPlaceShape
+
+ideias:
+    - heuristica: quatidades de X
+    - jogadas que mantêm ligação
+    - número de ilhas
+    - ir verificando se alguma região fica com espaço menor do que 4 (quando estivermos a meter os X)
