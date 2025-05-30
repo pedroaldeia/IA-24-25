@@ -24,23 +24,23 @@ import copy
 
 base_shapes = {
     "L1": [(0,0), (1,0), (2,0), (2,1)],
-    "L2": [(0,1), (1,1), (2,1), (2,0)],
-    "L3": [(0,1), (0,0), (1,0), (2,0)],
+    "L2": [(0,0), (1,0), (2,0), (2,-1)],
+    "L3": [(0,0), (0,1), (1,0), (2,0)],
     "L4": [(0,0), (0,1), (1,1), (2,1)],
     "L5": [(0,0), (0,1), (0,2), (1,0)],
     "L6": [(0,0), (1,0), (1,1), (1,2)],
-    "L7": [(0,2), (1,0), (1,1), (1,2)],
-    "L8": [(0,2), (0,1), (0,0), (1,2)],
+    "L7": [(0,0), (-1,2), (0,1), (0,2)],
+    "L8": [(0,0), (0,1), (0,2), (1,2)],
     "I1": [(0,0), (0,1), (0,2), (0,3)],
     "I2": [(0,0), (1,0), (2,0), (3,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
-    "T2": [(0,1), (1,0), (1,1), (2,1)],
+    "T2": [(0,0), (1,-1), (1,0), (2,0)],
     "T3": [(0,1), (1,0), (1,1), (1,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
-    "S1": [(0,1), (0,2), (1,0), (1,1)],
+    "S1": [(0,0), (0,1), (1,-1), (1,0)],
     "S2": [(0,0), (1,0), (1,1), (2,1)],
     "S3": [(0,0), (0,1), (1,1), (1,2)],
-    "S4": [(0,1), (1,0), (1,1), (2,0)]
+    "S4": [(0,0), (-1,1), (0,1), (1,0)]
 }
 
 class NuruominoState:
@@ -63,17 +63,8 @@ class Region:
         self.cells = cells
         self.filled = False
         self.number = region_number
-        self.possible_shapes = set(base_shapes.keys())
-        return
-    
-    def get_possible_shapes(self):
-        return self.possible_shapes
-    
-    def add_possible_shapes(self, shapes:list):
-        for shape in shapes:
-            self.possible_shapes.add(shape)
-        return
-    
+        self.possible_shapes = set()
+
     def get_cells(self):
         return self.cells
     
@@ -83,9 +74,15 @@ class Region:
     
     def is_occupied(self):
         return self.filled
+    
+    def add_possible_shape(self, shape: str):
+        self.possible_shapes.add(shape)
+
+    def get_possible_shapes(self):
+        return self.possible_shapes
 
     def print(self):
-        print("(", self.number, ", ", self.cells, ", ", self.filled, ")")
+        print("(", self.number, ", ", self.cells, ", ", self.filled, ", possible_shapes: ", self.possible_shapes, ")")
         return
     
 class Action:
@@ -244,6 +241,13 @@ class Board:
             
         occupied_list = [False] * len(region_list)
         b = Board(board, region_list, occupied_list)
+        temp_nuruomino_problem = Nuruomino(NuruominoState(b))
+        for region in region_list:
+            current_region_cells = region.get_cells()
+            for cell_x, cell_y in current_region_cells:
+                for shape_name in base_shapes.keys():
+                    if temp_nuruomino_problem.testPlaceShape(shape_name, cell_x, cell_y, b):
+                        region.add_possible_shape(shape_name)
         return b
     
     def print(self):
@@ -340,7 +344,6 @@ class Nuruomino(Problem):
         partir do estado passado como argumento."""
 
         actions = []
-        regionPossibleShapes = []
         
         # state.board.print()
         # print(state.board.get_region_list())
@@ -352,25 +355,17 @@ class Nuruomino(Problem):
 
         occupied_list = state.board.get_occupied_list()
         for region in state.board.get_region_list():
-            # print("Searching region", region.number)
             occupied_list = state.board.get_occupied_list()
             if not occupied_list[region.number-1]:
-                # print("Region", region.number, "not occupied")
-                regionPossibleShapes = region.get_possible_shapes()
-                # print("Region cells:", region.get_cells())
                 for cell in region.get_cells():
-                    if regionPossibleShapes:
-                        for shape in regionPossibleShapes:
-                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                                actions.append(Action(shape, cell[0], cell[1]))
-                    else:
-                        for shape in base_shapes.keys():
-                            if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                                actions.append(Action(shape, cell[0], cell[1]))
-                                regionPossibleShapes.append(shape)
-                if not regionPossibleShapes:
-                    region.add_possible_shapes(regionPossibleShapes)
+                    for shape in region.get_possible_shapes():
+                        if self.testPlaceShape(shape, cell[0], cell[1], state.board):
+                            actions.append(Action(shape, cell[0], cell[1]))
                 break
+            # print("Region", region.number, "actions:", actions)
+            # for action in actions:
+            #     print("I am in region:", board.get_cell_tyle(action.x, action.y)) 
+            #     action.print()
         # for i in returnList:
         #     i.print()
         # for action in actions:
