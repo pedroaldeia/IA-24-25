@@ -123,17 +123,24 @@ class Board:
         self.occupied_list = occupied_list 
 
     def init_regions(self):
-
+        size_by_action = 0
+        size_by_shape = 0
         for region in self.region_list:
                 #print("region: ", region.number)
                 #print("oye")
+                shapes = set()
                 for cell in region.get_cells():
                     for shape in base_shapes:
                         if self.test_shape_fit(shape, cell[0], cell[1]):
+                            shapes.add(shape)
                             #region.add_possible_shapes(shape)
                             action = Action(shape, cell[0], cell[1])
                             #action.print()
+                            size_by_action += 1
                             region.add_possible_action(action)
+                size_by_shape += len(shapes) * len(region.cells)
+
+        print("actions: ", size_by_action, "vs shapes: ", size_by_shape)
         return
 
     def get_board(self) -> list:
