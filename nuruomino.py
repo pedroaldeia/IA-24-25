@@ -412,5 +412,5 @@ problem = Nuruomino(NuruominoState(board))
 # # Obter o nó solução usando a procura em profundidade:
 goal_node = depth_first_graph_search(problem)
 # Verificar se foi atingida a solução
-if goal_node != None:
-    goal_node.state.board.prettyPrint()
+# if goal_node != None:
+#     goal_node.state.board.prettyPrint()
