@@ -228,6 +228,14 @@ class Board:
         self.occupy_region(region.get_number())
         return True
     
+    def _region_distance_to_origin(region):
+        """Calculate the minimum Manhattan distance from any cell in the region to (0,0)"""
+        min_distance = float('inf')
+        for x, y in region.get_cells():
+            manhattan_distance = abs(x) + abs(y)
+            min_distance = min(min_distance, manhattan_distance)
+        return min_distance
+    
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
         first_pos = None
@@ -291,7 +299,8 @@ class Board:
         occupied_list = [False] * len(region_list)
         #reorganized_region_list = [region for region in sorted(region_list, key=lambda r: len(r.get_cells()))]
         
-        b = Board(board, region_list, occupied_list, region_list)
+        reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
+        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes])
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
