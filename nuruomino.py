@@ -370,8 +370,7 @@ class Nuruomino(Problem):
         self.actions(state)."""
     
         new_board_grid = copy.deepcopy(state.board.board)
-        new_occupied_list = copy.deepcopy(state.board.occupied_list)
-
+        new_occupied_list = state.board.occupied_list.copy()
         new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list)
         new_board.placeShape(action.shape, action.x, action.y)
 
