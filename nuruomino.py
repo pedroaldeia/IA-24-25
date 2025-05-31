@@ -124,6 +124,10 @@ class Board:
     def get_board(self) -> list:
         return self.board
     
+    def occupy_region(self, region_num:int):
+        self.occupied_list[region_num-1] = True
+        return
+    
     def get_region(self, region_num:int) -> Region:
         return self.region_list[region_num-1]
     
@@ -282,11 +286,21 @@ class Board:
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
+            working_shapes = []
+            broke = False
             for cell_x, cell_y in current_region_cells:
                 for shape_name in base_shapes.keys():
                     if temp_nuruomino_problem.testPlaceShape(shape_name, cell_x, cell_y, b):
+                        if len(current_region_cells) == 4:
+                            b.placeShape(shape_name, cell_x, cell_y)
+                            broke = True
+                            break
                         region.add_possible_shape(shape_name)
-                        #region.add_possible_action(Action(shape_name, cell_x, cell_y))
+                        working_shapes.append([shape_name, cell_x, cell_y])
+                if broke:
+                    break
+            if len(working_shapes) == 1:
+                b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
         return b
     
     def print(self):
@@ -393,7 +407,7 @@ class Nuruomino(Problem):
         # print(state)
         occupied_list = state.board.get_occupied_list()
         sorted_regions = [region for region in state.board.get_region_list() if not occupied_list[region.number-1]]
-        sorted_regions = [region for region in sorted(sorted_regions, key=lambda r: len(r.get_cells()))]
+        #sorted_regions = [region for region in sorted(sorted_regions, key=lambda r: len(r.get_cells()))]
         
         for region in sorted_regions:
             for cell in region.get_cells():
@@ -416,8 +430,7 @@ class Nuruomino(Problem):
         self.actions(state)."""
     
         new_board_grid = copy.deepcopy(state.board.board)
-        new_occupied_list = copy.deepcopy(state.board.occupied_list)
-
+        new_occupied_list = state.board.occupied_list.copy()
         new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list)
         new_board.placeShape(action.shape, action.x, action.y)
         # print("\nNew board: ")
