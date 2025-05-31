@@ -107,6 +107,10 @@ class Board:
     def get_board(self) -> list:
         return self.board
     
+    def occupy_region(self, region_num:int):
+        self.occupied_list[region_num-1] = True
+        return
+    
     def get_region(self, region_num:int) -> Region:
         return self.region_list[region_num-1]
     
@@ -175,8 +179,7 @@ class Board:
         value = shape[0]
         for x, y in coords:
             self.board[y][x] = value
-        occupied_list = self.get_occupied_list()
-        occupied_list[region.number-1] = True
+        self.occupy_region(region.number)
         return True
     
     def test_connected(self):
@@ -244,6 +247,7 @@ class Board:
         temp_nuruomino_problem = Nuruomino(NuruominoState(b))
         for region in region_list:
             current_region_cells = region.get_cells()
+            working_shapes = []
             broke = False
             for cell_x, cell_y in current_region_cells:
                 for shape_name in base_shapes.keys():
@@ -253,9 +257,11 @@ class Board:
                             broke = True
                             break
                         region.add_possible_shape(shape_name)
+                        working_shapes.append([shape_name, cell_x, cell_y])
                 if broke:
                     break
-
+            if len(working_shapes) == 1:
+                b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
         return b
     
     def print(self):
