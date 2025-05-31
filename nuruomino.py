@@ -244,10 +244,18 @@ class Board:
         temp_nuruomino_problem = Nuruomino(NuruominoState(b))
         for region in region_list:
             current_region_cells = region.get_cells()
+            broke = False
             for cell_x, cell_y in current_region_cells:
                 for shape_name in base_shapes.keys():
                     if temp_nuruomino_problem.testPlaceShape(shape_name, cell_x, cell_y, b):
+                        if len(current_region_cells) == 4:
+                            b.placeShape(shape_name, cell_x, cell_y)
+                            broke = True
+                            break
                         region.add_possible_shape(shape_name)
+                if broke:
+                    break
+
         return b
     
     def print(self):
