@@ -351,10 +351,10 @@ class Nuruomino(Problem):
         # print(state)
         occupied_list = state.board.get_occupied_list()
         for region in state.board.get_region_list():
-            occupied_list = state.board.get_occupied_list()
+            possible_shapes = region.get_possible_shapes()
             if not occupied_list[region.number-1]:
                 for cell in region.get_cells():
-                    for shape in region.get_possible_shapes():
+                    for shape in possible_shapes:
                         if self.testPlaceShape(shape, cell[0], cell[1], state.board):
                             actions.append(Action(shape, cell[0], cell[1]))
                 break
