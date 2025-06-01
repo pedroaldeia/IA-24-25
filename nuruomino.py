@@ -476,4 +476,4 @@ end_time = time.time()
 if goal_node != None:
     goal_node.state.board.prettyPrint()
 
-print("\nTime: ", end_time - start_time)
+#print("\nTime: ", end_time - start_time)
