@@ -310,7 +310,7 @@ class Board:
                 for shape_name in base_shapes.keys():
                     if temp_nuruomino_problem.testPlaceShape(shape_name, cell_x, cell_y, b):
                         if len(current_region_cells) == 4:
-                            b.placeShape(Actionshape_name, cell_x, cell_y)
+                            b.placeShape(shape_name, cell_x, cell_y)
                             broke = True
                             break
                         region.add_possible_shape(shape_name)
@@ -380,6 +380,27 @@ class Nuruomino(Problem):
         if not self.check_no_touch_same_type(shape, potential_coords, board):
             return False
         return True
+    
+    def test_action(self, state, action):
+        potential_coords = []
+        for dx, dy in base_shapes[action.shape]:
+            nx, ny = action.x + dx, action.y + dy
+            potential_coords.append((nx, ny))
+
+        board = state.board
+
+        ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
+        if not isinstance(ref_cell_type, int):
+            return False
+        if self.state.board.get_region(ref_cell_type).is_occupied():
+            return False
+
+        if self.check_2x2(potential_coords, board):
+            return False
+        if not self.check_no_touch_same_type(action.shape, potential_coords, board):
+            return False
+        return True
+
 
     def check_2x2(self, coords, boardObj) -> bool:
         board = boardObj.board
@@ -423,13 +444,13 @@ class Nuruomino(Problem):
         sorted_regions = [region for region in state.board.get_reorganized_region_list() if not state.board.is_region_occupied(region.number)]
         
         for region in sorted_regions:
-            for action in region.get_possible_actions():
-                if self.testPlaceShape(action.shape, action.x, action.y, state.board):
-                        actions.append(action)
-            # for cell in region.get_cells():
-            #     for shape in region.get_possible_shapes():
-            #         if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-            #             actions.append(Action(shape, cell[0], cell[1]))
+            # for action in region.get_possible_actions():
+            #     if self.test_action(state, action):
+            #             actions.append(action)
+            for cell in region.get_cells():
+                for shape in region.get_possible_shapes():
+                    if self.testPlaceShape(shape, cell[0], cell[1], state.board):
+                        actions.append(Action(shape, cell[0], cell[1]))
             break
 
         return actions
