@@ -179,15 +179,17 @@ class Board:
     def get_dimension(self):
         return self.dimension
 
-    def adjacent_regions(self, region:int) -> list:
+    def adjacent_regions(self, region_number:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
-        region_positions = self.get_region(region)
+        region_positions = self.get_region(region_number).get_cells()
         result = []
         for x,y in region_positions:
             adj_values = self.adjacent_values(x, y)
             for i in adj_values:
-                if i not in result:
-                    result.append(i)
+                if isinstance(i, int):
+                    region_obj = self.get_region(i)
+                    if region_obj not in result and region_obj.get_number() != region_number:
+                        result.append(region_obj)
         return result
         
     def adjacent_positions(self, row:int, col:int) -> list:
@@ -444,6 +446,12 @@ class Nuruomino(Problem):
         sorted_regions = [region for region in state.board.get_reorganized_region_list() if not state.board.is_region_occupied(region.number)]
         
         for region in sorted_regions:
+            for r in state.board.adjacent_regions(region.number-1):
+                adjacent_regions_occupied = 0
+                if state.board.is_region_occupied(r.number):
+                    adjacent_regions_occupied += 1
+                if r == adjacent_regions_occupied:
+                    return []
             # for action in region.get_possible_actions():
             #     if self.test_action(state, action):
             #             actions.append(action)
