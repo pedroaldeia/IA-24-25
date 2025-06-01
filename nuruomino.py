@@ -76,8 +76,8 @@ class Region:
         self.cells = cells
         self.filled = False
         self.number = region_number
-        self.possible_shapes = set()
-        self.possible_actions = set()
+        self.possible_shapes = []
+        self.possible_actions = []
 
     def get_cells(self):
         return self.cells
@@ -92,12 +92,16 @@ class Region:
     def is_occupied(self):
         return self.filled
     
-    def add_possible_action(self, action: Action):
-        self.possible_actions.add(action)
+    def add_possible_action(self, action):
+        self.possible_actions.append(action)
         return
     
+    def finalize_actions(self):
+        """Call this after adding all actions to sort them by proximity to origin"""
+        self.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
+    
     def add_possible_shape(self, shape: str):
-        self.possible_shapes.add(shape)
+        self.possible_shapes.append(shape)
         return
 
     def get_possible_shapes(self):
@@ -304,6 +308,7 @@ class Board:
         reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
         b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes])
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
+        actions = 0
         for region in region_list:
             current_region_cells = region.get_cells()
             working_shapes = []
@@ -317,11 +322,14 @@ class Board:
                             break
                         region.add_possible_shape(shape_name)
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
+                        actions += 1
                         working_shapes.append([shape_name, cell_x, cell_y])
                 if broke:
                     break
             if len(working_shapes) == 1:
                 b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
+            else:
+                region.finalize_actions()
         return b
     
     def print(self):
@@ -452,13 +460,14 @@ class Nuruomino(Problem):
                     adjacent_regions_occupied += 1
                 if r == adjacent_regions_occupied:
                     return []
-            # for action in region.get_possible_actions():
-            #     if self.test_action(state, action):
-            #             actions.append(action)
-            for cell in region.get_cells():
-                for shape in region.get_possible_shapes():
-                    if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-                        actions.append(Action(shape, cell[0], cell[1]))
+            for action in region.get_possible_actions():
+                if self.test_action(state, action):
+                #if self.testPlaceShape(action.shape, action.x, action.y, board):
+                     actions.append(action)
+            # for cell in region.get_cells():
+            #     for shape in region.get_possible_shapes():
+            #         if self.testPlaceShape(shape, cell[0], cell[1], state.board):
+            #             actions.append(Action(shape, cell[0], cell[1]))
             break
 
         return actions
@@ -509,4 +518,4 @@ end_time = time.time()
 if goal_node != None:
     goal_node.state.board.prettyPrint()
 
-print("\nTime: ", end_time - start_time)
+#print("\nTime: ", end_time - start_time)
