@@ -111,20 +111,17 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, adjacent_regions_cache: list):
+    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, placed_shapes:dict, adjacent_regions_cache:list):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
         self.reorganized_region_list = reorganized_region_list
+        self.placed_shapes = placed_shapes
         self.adjacent_regions_cache = adjacent_regions_cache
 
     def get_board(self) -> list:
         return self.board
-    
-    def occupy_region(self, region_num:int):
-        self.occupied_list[region_num-1] = True
-        return
     
     def get_region(self, region_num:int) -> Region:
         return self.region_list[region_num-1]
@@ -140,6 +137,9 @@ class Board:
     
     def get_reorganized_region_list(self) -> list:
         return self.reorganized_region_list
+    
+    def get_placed_shapes(self) -> dict:
+        return self.placed_shapes
     
     def get_region_by_cell(self, x, y):
         tyle = self.get_cell_tyle(x, y)
@@ -158,6 +158,9 @@ class Board:
             if (x,y) in region.get_cells():
                 return region.get_number()
         return None
+    
+    def get_shape_from_region(self, region_num):
+        return self.get_placed_shapes().get(region_num)
     
     def get_shape(self, shape_name):
         return base_shapes[shape_name]
@@ -211,6 +214,31 @@ class Board:
                 result.append(self.board[y][x])
         return result
     
+    def area_adjacent_cells(self, cells):
+        set_of_cells = set(cells)
+        for x,y in cells:
+            for adjacent_cell in self.adjacent_positions(x, y):
+                set_of_cells.add(adjacent_cell)
+        for cell in cells:
+            set_of_cells.remove(cell)
+        return list(set_of_cells)
+    
+    def area_adjacent_values(self, cells):
+        set_of_values = set()
+        adjacent_cells = self.area_adjacent_cells(cells)
+        for cell in adjacent_cells:
+            set_of_values.add(self.get_cell_tyle)
+        return list(set_of_values)
+    
+    def shape_adjacent_values(self, shape, x, y) -> list:
+        cells = []
+
+        for (sx,sy) in base_shapes[shape]:
+            cells.append((sx+x, sy+y))
+
+        return self.area_adjacent_values(cells)
+
+    
     def getValue(self, row:int, col:int) -> int:
         """Devolve o valor da célula na posição (row, col)."""
         return self.board[row][col]
@@ -225,9 +253,11 @@ class Board:
         coords = [(x + dx, y + dy) for dx, dy in base_shapes[shape]]
         region = self.get_region_by_cell(coords[0][0], coords[0][1])
         value = shape[0]
+        number = region.get_number()
         for x, y in coords:
             self.board[y][x] = value
-        self.occupy_region(region.get_number())
+        self.placed_shapes[number] = (shape, x, y)
+        self.occupy_region(number)
         return True
     
     def _region_distance_to_origin(region):
@@ -237,6 +267,16 @@ class Board:
             manhattan_distance = abs(x) + abs(y)
             min_distance = min(min_distance, manhattan_distance)
         return min_distance
+    
+    def is_isolated_shape_in_region(self, region_num):
+        shape_and_position = self.get_shape_from_region(region_num)
+        for value in self.shape_adjacent_values(shape_and_position[0], shape_and_position[1], shape_and_position[2]):
+            if isinstance(value, str) and value != "X":
+                return False
+            if isinstance(value, int) and not self.is_region_occupied(value):
+                return False
+        return True
+        
     
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
@@ -308,7 +348,7 @@ class Board:
         for region_obj in region_list:
             pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
 
-        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], pre_calculated_adjacent_regions)
+        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], dict(), pre_calculated_adjacent_regions)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         actions = 0
         for region in region_list:
@@ -501,11 +541,15 @@ class Nuruomino(Problem):
     
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), state.board.get_adjacent_regions())
+        new_placed_shapes = copy.deepcopy(state.board.get_placed_shapes())
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list()), new_placed_shapes, state.board.get_adjacent_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
         new_state.occupied_regions +=1
+        # state.board.prettyPrint()
+        # print("\n")
+        # action.print()
         return new_state
 
         
@@ -530,7 +574,7 @@ problem = Nuruomino(NuruominoState(board, -1))
 
 # # Obter o nó solução usando a procura em profundidade:
 start_time = time.time()
-goal_node = astar_search(problem)
+goal_node = depth_first_graph_search(problem)
 #goal_node = depth_first_graph_search(problem)
 end_time = time.time()
 # Verificar se foi atingida a solução
