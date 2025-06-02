@@ -1,4 +1,4 @@
-
+# LTSI
 # nuruomino.py: Template para implementação do projeto de Inteligência Artificial 2024/2025.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
 # Além das funções e classes sugeridas, podem acrescentar outras que considerem pertinentes.
@@ -32,16 +32,16 @@ base_shapes = {
     "L6": [(0,0), (1,0), (1,1), (1,2)],
     "L7": [(0,0), (-1,2), (0,1), (0,2)],
     "L8": [(0,0), (0,1), (0,2), (1,2)],
-    "I1": [(0,0), (0,1), (0,2), (0,3)],
-    "I2": [(0,0), (1,0), (2,0), (3,0)],
+    "S1": [(0,0), (0,1), (1,-1), (1,0)],
+    "S2": [(0,0), (1,0), (1,1), (2,1)],
+    "S3": [(0,0), (0,1), (1,1), (1,2)],
+    "S4": [(0,0), (-1,1), (0,1), (1,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
     "T2": [(0,0), (1,-1), (1,0), (2,0)],
     "T3": [(0,1), (1,0), (1,1), (1,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
-    "S1": [(0,0), (0,1), (1,-1), (1,0)],
-    "S2": [(0,0), (1,0), (1,1), (2,1)],
-    "S3": [(0,0), (0,1), (1,1), (1,2)],
-    "S4": [(0,0), (-1,1), (0,1), (1,0)]
+    "I1": [(0,0), (0,1), (0,2), (0,3)],
+    "I2": [(0,0), (1,0), (2,0), (3,0)]
 }
 
 class NuruominoState:
@@ -75,7 +75,6 @@ class Region:
     def __init__(self, cells, region_number):
         self.cells = cells
         self.number = region_number
-        self.possible_shapes = []
         self.possible_actions = []
 
     def get_cells(self):
@@ -88,17 +87,6 @@ class Region:
         self.possible_actions.append(action)
         return
     
-    def finalize_actions(self):
-        """Call this after adding all actions to sort them by proximity to origin"""
-        self.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
-    
-    def add_possible_shape(self, shape: str):
-        self.possible_shapes.append(shape)
-        return
-
-    def get_possible_shapes(self):
-        return self.possible_shapes
-
     def get_possible_actions(self):
         return self.possible_actions
 
@@ -111,13 +99,12 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, placed_shapes:dict, adjacent_regions_cache:list):
+    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, adjacent_regions_cache:list):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
         self.reorganized_region_list = reorganized_region_list
-        self.placed_shapes = placed_shapes
         self.adjacent_regions_cache = adjacent_regions_cache
 
     def get_board(self) -> list:
@@ -138,9 +125,6 @@ class Board:
     def get_reorganized_region_list(self) -> list:
         return self.reorganized_region_list
     
-    def get_placed_shapes(self) -> dict:
-        return self.placed_shapes
-    
     def get_region_by_cell(self, x, y):
         tyle = self.get_cell_tyle(x, y)
         if isinstance(tyle, int):
@@ -150,27 +134,8 @@ class Board:
                 return region
         return None
     
-    def get_region_number_by_cell(self, x, y):
-        return self.get_cell_tyle(x, y)
-        if isinstance(tyle, int):
-            return tyle
-        for region in self.get_region_list():
-            if (x,y) in region.get_cells():
-                return region.get_number()
-        return None
-    
-    def get_shape_from_region(self, region_num):
-        return self.get_placed_shapes().get(region_num)
-    
-    def get_shape(self, shape_name):
-        return base_shapes[shape_name]
-    
     def get_cell_tyle(self, x:int, y:int):
         return self.board[y][x]
-    
-    def place_tyle(self, tyle, x:int, y:int):
-        self.board[y][x] = tyle
-        return
     
     def occupy_region(self, region_num):
         self.get_occupied_list()[region_num-1] = True
@@ -179,9 +144,6 @@ class Board:
     def is_region_occupied(self, region_num):
         return self.get_occupied_list()[region_num-1]
     
-    def get_dimension(self):
-        return self.dimension
-
     def adjacent_regions(self, region_number:int) -> list:
         """Devolve uma lista das regiões que fazem fronteira com a região enviada no argumento."""
         region_positions = self.get_region(region_number).get_cells()
@@ -214,35 +176,6 @@ class Board:
                 result.append(self.board[y][x])
         return result
     
-    def area_adjacent_cells(self, cells):
-        set_of_cells = set(cells)
-        for x,y in cells:
-            for adjacent_cell in self.adjacent_positions(x, y):
-                set_of_cells.add(adjacent_cell)
-        for cell in cells:
-            set_of_cells.remove(cell)
-        return list(set_of_cells)
-    
-    def area_adjacent_values(self, cells):
-        set_of_values = set()
-        adjacent_cells = self.area_adjacent_cells(cells)
-        for cell in adjacent_cells:
-            set_of_values.add(self.get_cell_tyle)
-        return list(set_of_values)
-    
-    def shape_adjacent_values(self, shape, x, y) -> list:
-        cells = []
-
-        for (sx,sy) in base_shapes[shape]:
-            cells.append((sx+x, sy+y))
-
-        return self.area_adjacent_values(cells)
-
-    
-    def getValue(self, row:int, col:int) -> int:
-        """Devolve o valor da célula na posição (row, col)."""
-        return self.board[row][col]
-    
     def placeShape(self, shape: str, x: int, y: int):
         """
         Coloca a forma especificada no tabuleiro a partir da posição (start_x, start_y).
@@ -256,7 +189,6 @@ class Board:
         number = region.get_number()
         for x, y in coords:
             self.board[y][x] = value
-        self.placed_shapes[number] = (shape, x, y)
         self.occupy_region(number)
         return True
     
@@ -267,18 +199,6 @@ class Board:
             manhattan_distance = abs(x) + abs(y)
             min_distance = min(min_distance, manhattan_distance)
         return min_distance
-    
-    def is_isolated_shape_in_region(self, region_num):
-        if not self.is_region_occupied(region_num):
-            return False
-        shape_and_position = self.get_shape_from_region(region_num)
-        for value in self.shape_adjacent_values(shape_and_position[0], shape_and_position[1], shape_and_position[2]):
-            if isinstance(value, str) and value != "X":
-                return False
-            if isinstance(value, int) and not self.is_region_occupied(value):
-                return False
-        return True
-        
     
     def test_connected(self):
         """Verifica se todas as células com peças ('L', 'I', 'T', 'S') estão conectadas entre si."""
@@ -345,12 +265,12 @@ class Board:
         
         reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
         
-        temp_board_for_calc = Board(board, region_list, [], [], {}, [])
+        temp_board_for_calc = Board(board, region_list, [], [], [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
 
-        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], dict(), pre_calculated_adjacent_regions)
+        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], pre_calculated_adjacent_regions)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         actions = 0
         for region in region_list:
@@ -364,7 +284,6 @@ class Board:
                             b.placeShape(shape_name, cell_x, cell_y)
                             broke = True
                             break
-                        region.add_possible_shape(shape_name)
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
                         actions += 1
                         working_shapes.append([shape_name, cell_x, cell_y])
@@ -373,22 +292,11 @@ class Board:
             if len(working_shapes) == 1:
                 b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
             else:
-                region.finalize_actions()
+                region.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
         return b
     
-    def print(self):
-        for region in self.get_region_list():
-            region.print()
-        return
-
     def prettyPrint(self):
         """Imprime o tabuleiro de forma legível."""
-        # for i, row in enumerate(self.board):
-        #     line = "\t".join(str(cell) if cell else "." for cell in row)
-        #     if i < len(self.board) - 1:
-        #         print(line)
-        #     else:
-        #         print(line, end="")
         # print("NEW BOARD:")
         for i, row in enumerate(self.board):
             line = "\t".join(str(cell) if cell is not None else 'I' for cell in row)
@@ -417,7 +325,6 @@ class Nuruomino(Problem):
                 return False
             potential_coords.append((nx, ny))
 
-        #ref_cell_type = board.get_region_number_by_cell(x, y)
         ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
         if not isinstance(ref_cell_type, int):
             return False
@@ -527,10 +434,6 @@ class Nuruomino(Problem):
         for action in current_region_to_fill.get_possible_actions():
             if self.test_action(state, action):
                 actions.append(action)
-        # for cell in region.get_cells():
-            #     for shape in region.get_possible_shapes():
-            #         if self.testPlaceShape(shape, cell[0], cell[1], state.board):
-            #             actions.append(Action(shape, cell[0], cell[1]))
 
         return actions
         
@@ -543,17 +446,12 @@ class Nuruomino(Problem):
     
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_placed_shapes = copy.deepcopy(state.board.get_placed_shapes())
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), new_placed_shapes, state.board.get_adjacent_regions())
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), state.board.get_adjacent_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
         new_state.occupied_regions +=1
-        # state.board.prettyPrint()
-        # print("\n")
-        # action.print()
         return new_state
-
         
 
     def goal_test(self, state: NuruominoState):
@@ -574,14 +472,10 @@ class Nuruomino(Problem):
 board = Board.parse_instance()
 problem = Nuruomino(NuruominoState(board, -1))
 
-# # Obter o nó solução usando a procura em profundidade:
 start_time = time.time()
 goal_node = depth_first_graph_search(problem)
-#goal_node = depth_first_graph_search(problem)
 end_time = time.time()
-# Verificar se foi atingida a solução
-
 if goal_node != None:
     goal_node.state.board.prettyPrint()
 
-print("\nTime: ", end_time - start_time)
+# print("\nTime: ", end_time - start_time)
