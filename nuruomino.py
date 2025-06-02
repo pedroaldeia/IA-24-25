@@ -343,7 +343,7 @@ class Board:
         
         reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
         
-        temp_board_for_calc = Board(board, region_list, [], [], [])
+        temp_board_for_calc = Board(board, region_list, [], [], {}, [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
@@ -542,7 +542,7 @@ class Nuruomino(Problem):
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
         new_placed_shapes = copy.deepcopy(state.board.get_placed_shapes())
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list()), new_placed_shapes, state.board.get_adjacent_regions())
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), new_placed_shapes, state.board.get_adjacent_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
