@@ -273,6 +273,8 @@ class Board:
         return min_distance
     
     def is_isolated_shape_in_region(self, region_num):
+        if not self.is_region_occupied(region_num):
+            return False
         shape_and_position = self.get_shape_from_region(region_num)
         for value in self.shape_adjacent_values(shape_and_position[0], shape_and_position[1], shape_and_position[2]):
             if isinstance(value, str) and value != "X":
@@ -494,11 +496,8 @@ class Nuruomino(Problem):
         sorted_regions = [region for region in state.board.get_reorganized_region_list() if not state.board.is_region_occupied(region.number)]
         
         for region in sorted_regions:
-            for r in state.board.adjacent_regions(region.number-1):
-                adjacent_regions_occupied = 0
-                if state.board.is_region_occupied(r.number):
-                    adjacent_regions_occupied += 1
-                if r == adjacent_regions_occupied:
+            for r in state.board.adjacent_regions(region.number):
+                if state.board.is_isolated_shape_in_region(r.get_number()):
                     return []
             for action in region.get_possible_actions():
                 if self.test_action(state, action):
@@ -562,4 +561,4 @@ end_time = time.time()
 if goal_node != None:
     goal_node.state.board.prettyPrint()
 
-#print("\nTime: ", end_time - start_time)
+print("\nTime: ", end_time - start_time)
