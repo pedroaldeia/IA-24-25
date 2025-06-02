@@ -24,31 +24,32 @@ import copy
 
 base_shapes = {
     "L1": [(0,0), (1,0), (2,0), (2,1)],
-    "L2": [(0,1), (1,1), (2,1), (2,0)],
-    "L3": [(0,1), (0,0), (1,0), (2,0)],
+    "L2": [(0,0), (1,0), (2,0), (2,-1)],
+    "L3": [(0,0), (0,1), (1,0), (2,0)],
     "L4": [(0,0), (0,1), (1,1), (2,1)],
     "L5": [(0,0), (0,1), (0,2), (1,0)],
     "L6": [(0,0), (1,0), (1,1), (1,2)],
-    "L7": [(0,2), (1,0), (1,1), (1,2)],
-    "L8": [(0,2), (0,1), (0,0), (1,2)],
+    "L7": [(0,0), (-1,2), (0,1), (0,2)],
+    "L8": [(0,0), (0,1), (0,2), (1,2)],
     "I1": [(0,0), (0,1), (0,2), (0,3)],
     "I2": [(0,0), (1,0), (2,0), (3,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
-    "T2": [(0,1), (1,0), (1,1), (2,1)],
+    "T2": [(0,0), (1,-1), (1,0), (2,0)],
     "T3": [(0,1), (1,0), (1,1), (1,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
-    "S1": [(0,1), (0,2), (1,0), (1,1)],
+    "S1": [(0,0), (0,1), (1,-1), (1,0)],
     "S2": [(0,0), (1,0), (1,1), (2,1)],
     "S3": [(0,0), (0,1), (1,1), (1,2)],
-    "S4": [(0,1), (1,0), (1,1), (2,0)]
+    "S4": [(0,0), (-1,1), (0,1), (1,0)]
 }
 
 class NuruominoState:
     state_id = 0
 
-    def __init__(self, board):
+    def __init__(self, board, parent_state):
         self.board = board
         self.id = NuruominoState.state_id
+        self.parent_id = parent_state
         NuruominoState.state_id += 1
 
     def __lt__(self, other):
@@ -330,7 +331,7 @@ class Nuruomino(Problem):
     def __init__(self, state:NuruominoState):
         """O construtor especifica o estado inicial."""
         self.state = state
-        super().__init__(NuruominoState(state.board))
+        super().__init__(NuruominoState(state.board, state.id))
         pass 
 
     def testPlaceShape(self, shape: str, x: int, y: int, board: Board) -> bool:
@@ -399,26 +400,31 @@ class Nuruomino(Problem):
 
         actions = []
         regionPossibleShapes = []
-        
-        # state.board.print()
+        print("\n")
+        state.board.prettyPrint()
+        print("parent: ", state.parent_id)
         # print(state.board.get_region_list())
         # print(state.board)
         # print(state)
+
         occupied_list = state.board.get_occupied_list()
         for region in state.board.get_region_list():
+            region.print()
+            print("occupied: ", occupied_list[region.number-1])
             occupied_list = state.board.get_occupied_list()
             if not occupied_list[region.number-1]:
                 regionPossibleActions = region.get_possible_actions()
                 to_remove = []
                 for action in regionPossibleActions:
                     if self.testPlaceShape(action.shape, action.x, action.y, state.board):
+                        action.print()
                         actions.append(action)
                     else:
                         to_remove.append(action)
-                if(len(regionPossibleActions) == 0):
-                    return []
                 for action in to_remove:
                     region.remove_possible_action(action)
+                if len(regionPossibleActions) == 0:
+                    return []
         # for i in returnList:
         #     i.print()
         return actions
@@ -442,7 +448,7 @@ class Nuruomino(Problem):
         new_board = Board(new_board_grid, new_region_list, new_occupied_list)
         new_board.placeShape(action.shape, action.x, action.y)
 
-        return NuruominoState(new_board)
+        return NuruominoState(new_board, state.id)
         
 
     def goal_test(self, state: NuruominoState):
@@ -474,7 +480,7 @@ class Nuruomino(Problem):
 board = Board.parse_instance()
 board.init_regions()
 # Criar uma instância de Nuruomino:
-problem = Nuruomino(NuruominoState(board))
+problem = Nuruomino(NuruominoState(board, -1))
 
 # print(board.placeShape("I1", 5, 2))
 # board.prettyPrint()
