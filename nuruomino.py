@@ -44,6 +44,8 @@ base_shapes = {
     "I2": [(0,0), (1,0), (2,0), (3,0)]
 }
 
+global initialBoard
+
 class NuruominoState:
     state_id = 0
 
@@ -269,10 +271,12 @@ class Board:
             adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
             pre_calculated_adjacent_regions.append(adjacent_regions)
             get_adjency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
-        print(get_adjency_graph)
+        # print(get_adjency_graph)
 
 
         b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, get_adjency_graph)
+        global initialBoard
+        initialBoard = board
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
