@@ -99,12 +99,13 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board, region_list:list, occupied_list:list, adjacent_regions_cache:list):
+    def __init__(self, board, region_list:list, occupied_list:list, adjacent_regions_cache:list, adjency_graph:dict):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
         self.adjacent_regions_cache = adjacent_regions_cache
+        self.adjency_graph = adjency_graph
 
     def get_board(self) -> list:
         return self.board
@@ -120,6 +121,9 @@ class Board:
     
     def get_adjacent_regions(self) -> list:
         return self.adjacent_regions_cache
+    
+    def get_adjency_graph(self) -> dict:
+        return self.adjency_graph
     
     def get_region_by_cell(self, x, y):
         tyle = self.get_cell_tyle(x, y)
@@ -258,12 +262,17 @@ class Board:
             
         occupied_list = [False] * len(region_list)
         
-        temp_board_for_calc = Board(board, region_list, [], [])
+        get_adjency_graph = {}
+        temp_board_for_calc = Board(board, region_list, [], [], {})
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
-            pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
+            adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
+            pre_calculated_adjacent_regions.append(adjacent_regions)
+            get_adjency_graph[region_obj.get_number()] = adjacent_regions
+        print(get_adjency_graph)
 
-        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions)
+
+        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, get_adjency_graph)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
@@ -420,7 +429,9 @@ class Nuruomino(Problem):
     
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions())
+        new_adjency_graph = state.board.get_adjency_graph()
+        # modificar o adjency graph based on the action
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), new_adjency_graph)
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
