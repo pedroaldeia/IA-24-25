@@ -407,10 +407,8 @@ class Nuruomino(Problem):
                 regioes_livres += 1
 
         available_actions = current_region_to_fill.get_possible_actions()
-
         if regioes_livres == 0:
             for action in available_actions:
-                # tenho que somehow remover a acao depois de usar
                 if self.test_action(state, action):
                     for dx, dy in base_shapes[action.shape]:
                         for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
@@ -418,10 +416,10 @@ class Nuruomino(Problem):
                                 actions.append(action)
             if len(actions) == 0:
                 return []
-
-        for action in available_actions:
-            if self.test_action(state, action):
-                actions.append(action)
+        else:
+            for action in available_actions:
+                if self.test_action(state, action):
+                    actions.append(action)
 
         return actions
         
