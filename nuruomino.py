@@ -400,29 +400,26 @@ class Nuruomino(Problem):
             return []
 
         current_region_to_fill = sorted_unoccupied_regions[0]
-
         adjacent_regions_to_current = state.board.adjacent_regions_cache[current_region_to_fill.number - 1]
-
-        unoccupied_adjacent_count = 0
+        regioes_livres = 0
         for adj_region_obj in adjacent_regions_to_current:
             if not state.board.is_region_occupied(adj_region_obj.number):
-                unoccupied_adjacent_count += 1
+                regioes_livres += 1
 
-        if unoccupied_adjacent_count == 0:
-            region_not_connected = True
-            for cell in current_region_to_fill.get_cells():
-                adj_positions = state.board.adjacent_positions(cell[0], cell[1])
-                for adj_x, adj_y in adj_positions:
-                    adj_value = state.board.get_cell_tyle(adj_x, adj_y)
-                    if isinstance(adj_value, str):
-                        region_not_connected = False
-                        break
-                if not region_not_connected:
-                    break
-            if region_not_connected:
+        available_actions = current_region_to_fill.get_possible_actions()
+
+        if regioes_livres == 0:
+            for action in available_actions:
+                # tenho que somehow remover a acao depois de usar
+                if self.test_action(state, action):
+                    for dx, dy in base_shapes[action.shape]:
+                        for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
+                            if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
+                                actions.append(action)
+            if len(actions) == 0:
                 return []
 
-        for action in current_region_to_fill.get_possible_actions():
+        for action in available_actions:
             if self.test_action(state, action):
                 actions.append(action)
 
