@@ -34,7 +34,7 @@ base_shapes = {
     "L8": [(0,0), (0,1), (0,2), (1,2)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
     "T2": [(0,0), (1,-1), (1,0), (2,0)],
-    "T3": [(0,1), (1,0), (1,1), (1,2)],
+    "T3": [(0,0), (-1,1), (0,1), (0,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
     "S1": [(0,0), (0,1), (1,-1), (1,0)],
     "S2": [(0,0), (1,0), (1,1), (2,1)],
@@ -261,21 +261,16 @@ class Board:
             i += 1
             
         occupied_list = [False] * len(region_list)
-        #reorganized_region_list = [region for region in sorted(region_list, key=lambda r: len(r.get_cells()))]
-        
-        reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
-        
         temp_board_for_calc = Board(board, region_list, [], [], [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
 
-        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], pre_calculated_adjacent_regions)
+        b = Board(board, region_list, occupied_list, region_list, pre_calculated_adjacent_regions)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         actions = 0
         for region in region_list:
             current_region_cells = region.get_cells()
-            working_shapes = []
             broke = False
             for cell_x, cell_y in current_region_cells:
                 for shape_name in base_shapes.keys():
@@ -286,13 +281,8 @@ class Board:
                             break
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
                         actions += 1
-                        working_shapes.append([shape_name, cell_x, cell_y])
                 if broke:
                     break
-            if len(working_shapes) == 1:
-                b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
-            else:
-                region.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
         return b
     
     def prettyPrint(self):
@@ -350,12 +340,6 @@ class Nuruomino(Problem):
 
         board = state.board
 
-        # ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
-        # if not isinstance(ref_cell_type, int):
-        #     return False
-        # if self.state.board.is_region_occupied(self.state.board.get_region(ref_cell_type).number):
-        #     return False
-
         if self.check_2x2(potential_coords, board):
             return False
         if not self.check_no_touch_same_type(action.shape, potential_coords, board):
@@ -409,36 +393,24 @@ class Nuruomino(Problem):
             return []
 
         current_region_to_fill = sorted_unoccupied_regions[0]
-        # print(f"Current region to fill: {current_region_to_fill.number}")
         adjacent_regions_to_current = state.board.adjacent_regions_cache[current_region_to_fill.number - 1]
-
-        unoccupied_adjacent_count = 0
+        regioes_livres = 0
         for adj_region_obj in adjacent_regions_to_current:
             if not state.board.is_region_occupied(adj_region_obj.number):
-                unoccupied_adjacent_count += 1
-            # print(f"Checking adjacent region: {adj_region_obj.number} - Occupied: {state.board.is_region_occupied(adj_region_obj.number)}")
+                regioes_livres += 1
 
         available_actions = current_region_to_fill.get_possible_actions()
 
-        if unoccupied_adjacent_count == 0:
-            # print("No unoccupied adjacent regions found. Region", current_region_to_fill.number, "will be filled with available actions.")
-            # state.board.prettyPrint()
+        if regioes_livres == 0:
             for action in available_actions:
                 # tenho que somehow remover a acao depois de usar
-                broke = False
                 if self.test_action(state, action):
                     for dx, dy in base_shapes[action.shape]:
-                        if broke:
-                            break
                         for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
                             if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
                                 actions.append(action)
-                                broke = True
-                                break
-        if len(available_actions) == 0:
-            print("FOUND AN ISLAND REGION:", current_region_to_fill.number)
-            state.board.printyPrint()
-            return []
+            if len(actions) == 0:
+                return []
 
         for action in available_actions:
             if self.test_action(state, action):
