@@ -18,6 +18,7 @@ from search import (
     recursive_best_first_search,
 )
 import time
+from collections import deque
 
 from sys import stdin
 import copy
@@ -45,6 +46,24 @@ base_shapes = {
 }
 
 global initialBoard
+
+def is_fully_connected(graph: dict[int, list[int]]) -> bool:
+    if not graph:
+        return True
+    visited = set()
+    queue = deque()
+    start_node = next(iter(graph))
+    queue.append(start_node)
+    visited.add(start_node)
+
+    while queue:
+        node = queue.popleft()
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+
+    return len(visited) == len(graph)
 
 class NuruominoState:
     state_id = 0
@@ -264,19 +283,18 @@ class Board:
             
         occupied_list = [False] * len(region_list)
         
-        get_adjency_graph = {}
+        adjency_graph = {}
         temp_board_for_calc = Board(board, region_list, [], [], {})
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
             pre_calculated_adjacent_regions.append(adjacent_regions)
-            get_adjency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
-        # print(get_adjency_graph)
+            adjency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
 
 
-        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, get_adjency_graph)
+        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, adjency_graph)
         global initialBoard
-        initialBoard = board
+        initialBoard = copy.deepcopy(board)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
@@ -309,9 +327,33 @@ class Board:
             for position in self.adjacent_positions(x + dx, y + dy):
                 set_of_cells.add(position)
         return set_of_cells
-
     
-
+    def new_adjacency_set(self, region, shape, x, y):
+        # verificar as adjacências e valores com a função acima
+        set_of_adjacencies = set()
+        for pos in self.shape_adjacent_positions(shape, x, y):
+            region_num = initialBoard[pos[1]][pos[0]]
+            if self.is_region_occupied(region_num):
+                if isinstance(self.get_cell_tyle(pos[0], pos[1]), str):
+                    set_of_adjacencies.add(region_num)
+            else:
+                set_of_adjacencies.add(region_num)
+        set_of_adjacencies.discard(region)
+        return set_of_adjacencies
+    
+    def remove_from_dict(self, graph, a, b):
+        graph[a].remove(b)
+        graph[b].remove(a)
+        return graph
+    
+    def update_graph(self, region_to_update, new_adjacencies, graph):
+        old_adjacencies = self.adjency_graph[region_to_update]
+        to_remove = set(old_adjacencies) - new_adjacencies
+        for item in to_remove:
+            self.remove_from_dict(graph, item, region_to_update)
+        return graph
+    
+    
 class Nuruomino(Problem):
     def __init__(self, state:NuruominoState):
         """O construtor especifica o estado inicial."""
@@ -394,6 +436,13 @@ class Nuruomino(Problem):
                     if isinstance(adjacent_cell_value, str) and adjacent_cell_value == shape_type:
                         return False
         return True
+    
+    def test_island(self, board, action, region_num, graph):
+        new_adjacency_set = board.new_adjacency_set(region_num, action.shape, action.x, action.y)
+        graph = board.update_graph(region_num, new_adjacency_set, graph)
+
+        return is_fully_connected(graph)
+
 
 
     def actions(self, state: NuruominoState):
@@ -409,42 +458,44 @@ class Nuruomino(Problem):
             return []
 
         current_region_to_fill = sorted_unoccupied_regions[0]
-        adjacent_regions_to_current = state.board.adjacent_regions_cache[current_region_to_fill.number - 1]
-        regioes_livres = 0
-        for adj_region_obj in adjacent_regions_to_current:
-            if not state.board.is_region_occupied(adj_region_obj.number):
-                regioes_livres += 1
+        # adjacent_regions_to_current = state.board.adjacent_regions_cache[current_region_to_fill.number - 1]
+        # regioes_livres = 0
+        # for adj_region_obj in adjacent_regions_to_current:
+        #     if not state.board.is_region_occupied(adj_region_obj.number):
+        #         regioes_livres += 1
 
         available_actions = current_region_to_fill.get_possible_actions()
-        if regioes_livres == 0:
-            for action in available_actions:
-                if self.test_action(state, action):
-                    for position in state.board.shape_adjacent_positions(action.shape, action.x, action.y):
-                        if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
-                            # ver região
-                            actions.append(action)
-                            break
-            if len(actions) == 0:
-                return []
-        else:
-            for action in available_actions:
-                if self.test_action(state, action):
-                    actions.append(action)
+        # if regioes_livres == 0:
+        #     for action in available_actions:
+        #         if self.test_action(state, action):
+        #             for position in state.board.shape_adjacent_positions(action.shape, action.x, action.y):
+        #                 if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
+        #                     # ver região
+        #                     actions.append(action)
+        #                     break
+        #     if len(actions) == 0:
+        #         return []
 
+        for action in available_actions:
+            if self.test_action(state, action):
+                graph_copy  ={k: list(v) for k, v in state.board.adjency_graph.items()}
+                if self.test_island(state.board, action, current_region_to_fill.get_number(), graph_copy):
+                    actions.append((action, graph_copy))
         return actions
         
 
-    def result(self, state: NuruominoState, action:Action):
+    def result(self, state: NuruominoState, action_and_graph):
         """Retorna o estado resultante de executar a 'action' sobre
         'state' passado como argumento. A ação a executar deve ser uma
         das presentes na lista obtida pela execução de
         self.actions(state)."""
-    
+
+        action = action_and_graph[0]
+        graph = action_and_graph[1]
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_adjency_graph = state.board.get_adjency_graph()
         # modificar o adjency graph based on the action
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), new_adjency_graph)
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), graph)
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
@@ -468,6 +519,7 @@ class Nuruomino(Problem):
 
 
 board = Board.parse_instance()
+
 problem = Nuruomino(NuruominoState(board, -1))
 
 start_time = time.time()

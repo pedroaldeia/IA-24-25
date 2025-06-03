@@ -44,6 +44,8 @@ base_shapes = {
     "I2": [(0,0), (1,0), (2,0), (3,0)]
 }
 
+global initialBoard
+
 class NuruominoState:
     state_id = 0
 
@@ -99,13 +101,14 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, adjacent_regions_cache:list):
+    def __init__(self, board, region_list:list, occupied_list:list, adjacent_regions_cache:list, adjency_graph:dict, ordered_region_list:list):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
-        self.reorganized_region_list = reorganized_region_list
         self.adjacent_regions_cache = adjacent_regions_cache
+        self.adjency_graph = adjency_graph
+        self.ordered_region_list = ordered_region_list
 
     def get_board(self) -> list:
         return self.board
@@ -117,13 +120,19 @@ class Board:
         return self.occupied_list
     
     def get_region_list(self) -> list:
-        return self.region_list
+        return self.region_list 
     
+    def set_ordered_region_list(self, ordered_region_list:list):
+        self.ordered_region_list = ordered_region_list
+
+    def get_ordered_region_list(self):
+        return self.ordered_region_list
+
     def get_adjacent_regions(self) -> list:
         return self.adjacent_regions_cache
     
-    def get_reorganized_region_list(self) -> list:
-        return self.reorganized_region_list
+    def get_adjency_graph(self) -> dict:
+        return self.adjency_graph
     
     def get_region_by_cell(self, x, y):
         tyle = self.get_cell_tyle(x, y)
@@ -261,14 +270,21 @@ class Board:
             i += 1
             
         occupied_list = [False] * len(region_list)
-        temp_board_for_calc = Board(board, region_list, [], [], [])
+        
+        get_adjency_graph = {}
+        temp_board_for_calc = Board(board, region_list, [], [], {}, [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
-            pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
+            adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
+            pre_calculated_adjacent_regions.append(adjacent_regions)
+            get_adjency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
+        # print(get_adjency_graph)
 
-        b = Board(board, region_list, occupied_list, region_list, pre_calculated_adjacent_regions)
+
+        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, get_adjency_graph, [])
+        global initialBoard
+        initialBoard = board
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
-        actions = 0
         for region in region_list:
             current_region_cells = region.get_cells()
             broke = False
@@ -280,9 +296,10 @@ class Board:
                             broke = True
                             break
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
-                        actions += 1
                 if broke:
                     break
+        ordered_region_list = sorted(region_list, key=lambda r: len(r.get_possible_actions()))
+        b.set_ordered_region_list(ordered_region_list)
         return b
     
     def prettyPrint(self):
@@ -294,6 +311,14 @@ class Board:
                 print(line)
             else:  # Last row
                 print(line, end='')
+
+    def shape_adjacent_positions(self, shape, x, y):
+        set_of_cells = set()
+        for dx, dy in base_shapes[shape]:
+            for position in self.adjacent_positions(x + dx, y + dy):
+                set_of_cells.add(position)
+        return set_of_cells
+
     
 
 class Nuruomino(Problem):
@@ -386,7 +411,7 @@ class Nuruomino(Problem):
 
         actions = []
         sorted_unoccupied_regions = [
-        region for region in state.board.get_reorganized_region_list() 
+        region for region in state.board.get_ordered_region_list() 
         if not state.board.is_region_occupied(region.number)]
 
         if not sorted_unoccupied_regions:
@@ -400,21 +425,20 @@ class Nuruomino(Problem):
                 regioes_livres += 1
 
         available_actions = current_region_to_fill.get_possible_actions()
-
         if regioes_livres == 0:
             for action in available_actions:
-                # tenho que somehow remover a acao depois de usar
                 if self.test_action(state, action):
-                    for dx, dy in base_shapes[action.shape]:
-                        for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
-                            if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
-                                actions.append(action)
+                    for position in state.board.shape_adjacent_positions(action.shape, action.x, action.y):
+                        if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
+                            # ver região
+                            actions.append(action)
+                            break
             if len(actions) == 0:
                 return []
-
-        for action in available_actions:
-            if self.test_action(state, action):
-                actions.append(action)
+        else:
+            for action in available_actions:
+                if self.test_action(state, action):
+                    actions.append(action)
 
         return actions
         
@@ -427,7 +451,9 @@ class Nuruomino(Problem):
     
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), state.board.get_adjacent_regions())
+        new_adjency_graph = state.board.get_adjency_graph()
+        # modificar o adjency graph based on the action
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), new_adjency_graph, state.board.get_ordered_region_list())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
