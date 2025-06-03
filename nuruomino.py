@@ -99,12 +99,11 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board, region_list:list, occupied_list:list, reorganized_region_list:list, adjacent_regions_cache:list):
+    def __init__(self, board, region_list:list, occupied_list:list, adjacent_regions_cache:list):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
-        self.reorganized_region_list = reorganized_region_list
         self.adjacent_regions_cache = adjacent_regions_cache
 
     def get_board(self) -> list:
@@ -121,9 +120,6 @@ class Board:
     
     def get_adjacent_regions(self) -> list:
         return self.adjacent_regions_cache
-    
-    def get_reorganized_region_list(self) -> list:
-        return self.reorganized_region_list
     
     def get_region_by_cell(self, x, y):
         tyle = self.get_cell_tyle(x, y)
@@ -261,16 +257,13 @@ class Board:
             i += 1
             
         occupied_list = [False] * len(region_list)
-        #reorganized_region_list = [region for region in sorted(region_list, key=lambda r: len(r.get_cells()))]
         
-        reorganized_region_indexes = sorted(range(len(region_list)), key=lambda i: Board._region_distance_to_origin(region_list[i]))
-        
-        temp_board_for_calc = Board(board, region_list, [], [], [])
+        temp_board_for_calc = Board(board, region_list, [], [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             pre_calculated_adjacent_regions.append(temp_board_for_calc.adjacent_regions(region_obj.get_number()))
 
-        b = Board(board, region_list, occupied_list, [region_list[i] for i in reorganized_region_indexes], pre_calculated_adjacent_regions)
+        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         actions = 0
         for region in region_list:
@@ -402,7 +395,7 @@ class Nuruomino(Problem):
 
         actions = []
         sorted_unoccupied_regions = [
-        region for region in state.board.get_reorganized_region_list() 
+        region for region in state.board.get_region_list() 
         if not state.board.is_region_occupied(region.number)]
 
         if not sorted_unoccupied_regions:
@@ -446,7 +439,7 @@ class Nuruomino(Problem):
     
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_reorganized_region_list(), state.board.get_adjacent_regions())
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
