@@ -302,6 +302,14 @@ class Board:
                 print(line)
             else:  # Last row
                 print(line, end='')
+
+    def shape_adjacent_positions(self, shape, x, y):
+        set_of_cells = set()
+        for dx, dy in base_shapes[shape]:
+            for position in self.adjacent_positions(x + dx, y + dy):
+                set_of_cells.add(position)
+        return set_of_cells
+
     
 
 class Nuruomino(Problem):
@@ -392,7 +400,7 @@ class Nuruomino(Problem):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
 
-        actions = set()
+        actions = []
         sorted_unoccupied_regions = [
         region for region in state.board.get_region_list() 
         if not state.board.is_region_occupied(region.number)]
@@ -411,19 +419,19 @@ class Nuruomino(Problem):
         if regioes_livres == 0:
             for action in available_actions:
                 if self.test_action(state, action):
-                    for dx, dy in base_shapes[action.shape]:
-                        for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
-                            if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
-                                # ver região
-                                actions.add(action)
+                    for position in state.board.shape_adjacent_positions(action.shape, action.x, action.y):
+                        if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
+                            # ver região
+                            actions.append(action)
+                            break
             if len(actions) == 0:
                 return []
         else:
             for action in available_actions:
                 if self.test_action(state, action):
-                    actions.add(action)
+                    actions.append(action)
 
-        return list(actions)
+        return actions
         
 
     def result(self, state: NuruominoState, action:Action):
