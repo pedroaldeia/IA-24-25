@@ -38,7 +38,7 @@ base_shapes = {
     "S4": [(0,0), (-1,1), (0,1), (1,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
     "T2": [(0,0), (1,-1), (1,0), (2,0)],
-    "T3": [(0,1), (1,0), (1,1), (1,2)],
+    "T3": [(0,0), (-1,1), (0,1), (0,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
     "I1": [(0,0), (0,1), (0,2), (0,3)],
     "I2": [(0,0), (1,0), (2,0), (3,0)]
@@ -265,7 +265,6 @@ class Board:
 
         b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
-        actions = 0
         for region in region_list:
             current_region_cells = region.get_cells()
             working_shapes = []
@@ -278,14 +277,13 @@ class Board:
                             broke = True
                             break
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
-                        actions += 1
                         working_shapes.append([shape_name, cell_x, cell_y])
                 if broke:
                     break
             if len(working_shapes) == 1:
                 b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
-            else:
-                region.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
+            # else:
+            #     region.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
         return b
     
     def prettyPrint(self):
