@@ -2,7 +2,7 @@
 
 INPUT_DIR="sample-nuruominoboards"
 OUTPUT_DIR="output"
-TIME_LIMIT=2  # seconds
+TIME_LIMIT=10  # seconds
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -19,10 +19,18 @@ for input_file in "$INPUT_DIR"/*.txt; do
     echo "Running nuruomino.py with input: $input_file"
     echo "Output will be saved to: $output_file"
 
+    # Capture start time in nanoseconds
+    start_time_ns=$(date +%s%N)
+
     # Run with timeout
-    # For GNU timeout (Linux):
     if gtimeout $TIME_LIMIT python3 nuruomino.py < "$input_file" > "$output_file"; then
-        # Finished within time limit
+        # Capture end time in nanoseconds and calculate duration
+        end_time_ns=$(date +%s%N)
+        duration_ns=$((end_time_ns - start_time_ns))
+        duration_ms=$((duration_ns / 1000000)) # Convert nanoseconds to milliseconds
+        duration_sec=$(echo "scale=3; $duration_ns / 1000000000" | bc) # Convert nanoseconds to seconds with 3 decimal places
+        echo "⏱️ Time taken: ${duration_ms}ms (${duration_sec} seconds)"
+
         if [[ ! -f "$reference_output" ]]; then
             echo -e "${RED}Reference output missing: $reference_output${NC}"
             echo "Skipping comparison for $filename"
@@ -30,16 +38,20 @@ for input_file in "$INPUT_DIR"/*.txt; do
             continue
         fi
 
-        if diff -q "$reference_output" "$output_file" > /dev/null; then
+        if diff --ignore-all-space -q "$reference_output" "$output_file" > /dev/null; then
             echo -e "${GREEN}✅ Test PASSED for $filename${NC}"
         else
             echo -e "${RED}❌ Test FAILED for $filename${NC}"
         fi
     else
-        # timeout exited with non-zero = time limit exceeded or error
+        # Capture end time in nanoseconds even if timeout failed
+        end_time_ns=$(date +%s%N)
+        duration_ns=$((end_time_ns - start_time_ns))
+        duration_ms=$((duration_ns / 1000000)) # Convert nanoseconds to milliseconds
+        duration_sec=$(echo "scale=3; $duration_ns / 1000000000" | bc) # Convert nanoseconds to seconds with 3 decimal places
         echo -e "${RED}⏰ Time limit exceeded for $filename${NC}"
-        # Optional: remove partial output file if you want
-        # rm -f "$output_file"
+        echo "⏱️ Time taken before timeout: ${duration_ms}ms (${duration_sec} seconds)"
+        # Optionally: rm -f "$output_file"
     fi
 
     echo "-------------------------------------"

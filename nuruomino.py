@@ -32,14 +32,14 @@ base_shapes = {
     "L6": [(0,0), (1,0), (1,1), (1,2)],
     "L7": [(0,0), (-1,2), (0,1), (0,2)],
     "L8": [(0,0), (0,1), (0,2), (1,2)],
-    "S1": [(0,0), (0,1), (1,-1), (1,0)],
-    "S2": [(0,0), (1,0), (1,1), (2,1)],
-    "S3": [(0,0), (0,1), (1,1), (1,2)],
-    "S4": [(0,0), (-1,1), (0,1), (1,0)],
     "T1": [(0,0), (0,1), (0,2), (1,1)],
     "T2": [(0,0), (1,-1), (1,0), (2,0)],
     "T3": [(0,0), (-1,1), (0,1), (0,2)],
     "T4": [(0,0), (1,0), (1,1), (2,0)],
+    "S1": [(0,0), (0,1), (1,-1), (1,0)],
+    "S2": [(0,0), (1,0), (1,1), (2,1)],
+    "S3": [(0,0), (0,1), (1,1), (1,2)],
+    "S4": [(0,0), (-1,1), (0,1), (1,0)],
     "I1": [(0,0), (0,1), (0,2), (0,3)],
     "I2": [(0,0), (1,0), (2,0), (3,0)]
 }
@@ -267,7 +267,6 @@ class Board:
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
         for region in region_list:
             current_region_cells = region.get_cells()
-            working_shapes = []
             broke = False
             for cell_x, cell_y in current_region_cells:
                 for shape_name in base_shapes.keys():
@@ -277,13 +276,8 @@ class Board:
                             broke = True
                             break
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
-                        working_shapes.append([shape_name, cell_x, cell_y])
                 if broke:
                     break
-            if len(working_shapes) == 1:
-                b.placeShape(working_shapes[0][0], working_shapes[0][1], working_shapes[0][2])
-            # else:
-            #     region.possible_actions.sort(key=lambda action: abs(action.x) + abs(action.y))
         return b
     
     def prettyPrint(self):
@@ -340,12 +334,6 @@ class Nuruomino(Problem):
             potential_coords.append((nx, ny))
 
         board = state.board
-
-        ref_cell_type = board.get_cell_tyle(potential_coords[0][0], potential_coords[0][1])
-        if not isinstance(ref_cell_type, int):
-            return False
-        if self.state.board.is_region_occupied(self.state.board.get_region(ref_cell_type).number):
-            return False
 
         if self.check_2x2(potential_coords, board):
             return False
