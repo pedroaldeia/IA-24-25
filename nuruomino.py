@@ -392,7 +392,7 @@ class Nuruomino(Problem):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
 
-        actions = []
+        actions = set()
         sorted_unoccupied_regions = [
         region for region in state.board.get_region_list() 
         if not state.board.is_region_occupied(region.number)]
@@ -414,15 +414,16 @@ class Nuruomino(Problem):
                     for dx, dy in base_shapes[action.shape]:
                         for position in state.board.adjacent_positions(action.x + dx, action.y + dy):
                             if isinstance(state.board.get_cell_tyle(position[0], position[1]), str):
-                                actions.append(action)
+                                # ver região
+                                actions.add(action)
             if len(actions) == 0:
                 return []
         else:
             for action in available_actions:
                 if self.test_action(state, action):
-                    actions.append(action)
+                    actions.add(action)
 
-        return actions
+        return list(actions)
         
 
     def result(self, state: NuruominoState, action:Action):
