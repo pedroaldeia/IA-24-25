@@ -268,7 +268,7 @@ class Board:
         for region_obj in region_list:
             adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
             pre_calculated_adjacent_regions.append(adjacent_regions)
-            get_adjency_graph[region_obj.get_number()] = adjacent_regions
+            get_adjency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
         print(get_adjency_graph)
 
 
