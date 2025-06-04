@@ -84,13 +84,14 @@ class Board:
     """Representação interna de um tabuleiro do Puzzle Nuruomino."""
 
 
-    def __init__(self, board:list, region_list:list, occupied_list:list, adjacent_regions_cache:list, adjacency_graph:dict):
+    def __init__(self, board:list, region_list:dict, occupied_list:list, adjacent_regions_cache:list, adjacency_graph:dict, reorganized_regions:list):
         self.board = board
         self.region_list = region_list
         self.dimension = len(board)
         self.occupied_list = occupied_list 
         self.adjacent_regions_cache = adjacent_regions_cache
         self.adjacency_graph = adjacency_graph
+        self.reorganized_regions = reorganized_regions
 
     def get_board(self) -> list:
         """Devolve o tabuleiro."""
@@ -98,7 +99,7 @@ class Board:
     
     def get_region(self, region_num:int) -> Region:
         """Devolve o objeto região correspondente ao número de região fornecido."""
-        return self.region_list[region_num-1]
+        return self.region_list[region_num]
     
     def get_occupied_list(self) -> list:
         """Devolve a lista de boleanos para cada região com a sua ocupação."""
@@ -121,10 +122,13 @@ class Board:
         tyle = self.get_cell_tyle(x, y)
         if isinstance(tyle, int):
             return self.get_region(tyle)
-        for region in self.get_region_list():
+        for region in self.get_reorganized_regions():
             if (x,y) in region.get_cells():
                 return region
         return None
+    
+    def get_reorganized_regions(self):
+        return self.reorganized_regions
     
     def get_cell_tyle(self, x:int, y:int) -> int | str:
         """Devolve o valor da célula na posição (x, y) do tabuleiro."""
@@ -223,6 +227,7 @@ class Board:
         board_size = len(line)
         region_cell_lists = []
         region_list = []
+        region_dict = {}
         board = []
         for row in range(board_size):
             board.append([])
@@ -236,13 +241,16 @@ class Board:
 
         i = 1
         for cells_by_region in region_cell_lists:
-            region_list.append(Region(cells_by_region, i))
+            new_region = (Region(cells_by_region, i))
+            region_list.append(new_region)
+            region_dict[i] = new_region
             i += 1
             
         occupied_list = [False] * len(region_list)
+
         
         adjacency_graph = {}
-        temp_board_for_calc = Board(board, region_list, [], [], {})
+        temp_board_for_calc = Board(board, region_dict, [], [], {}, [])
         pre_calculated_adjacent_regions = []
         for region_obj in region_list:
             adjacent_regions = temp_board_for_calc.adjacent_regions(region_obj.get_number())
@@ -250,7 +258,7 @@ class Board:
             adjacency_graph[region_obj.get_number()] = [adjacent_regions[i].get_number() for i in range(len(adjacent_regions))]
 
 
-        b = Board(board, region_list, occupied_list, pre_calculated_adjacent_regions, adjacency_graph)
+        b = Board(board, region_dict, occupied_list, pre_calculated_adjacent_regions, adjacency_graph, [])
         global initialBoard
         initialBoard = copy.deepcopy(board)
         temp_nuruomino_problem = Nuruomino(NuruominoState(b, -1))
@@ -267,6 +275,9 @@ class Board:
                         region.add_possible_action(Action(shape_name, cell_x, cell_y))
                 if broke:
                     break
+        reorganized_regions = [region for region in sorted(region_list, key=lambda r: len(r.get_possible_actions()))]
+        b.reorganized_regions = reorganized_regions
+    
         return b
     
     def prettyPrint(self) -> None:
@@ -435,12 +446,12 @@ class Nuruomino(Problem):
 
         actions = []
         sorted_unoccupied_regions = [
-        region for region in state.board.get_region_list() 
+        region for region in state.board.get_reorganized_regions() 
         if not state.board.is_region_occupied(region.number)]
 
         if not sorted_unoccupied_regions:
             return []
-
+    
         current_region_to_fill = sorted_unoccupied_regions[0]
         available_actions = current_region_to_fill.get_possible_actions()
         for action in available_actions:
@@ -462,7 +473,7 @@ class Nuruomino(Problem):
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
         # modificar o adjacency graph based on the action
-        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), graph)
+        new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), graph, state.board.get_reorganized_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
         new_state = NuruominoState(new_board, state.id)
@@ -475,8 +486,8 @@ class Nuruomino(Problem):
         um estado objetivo. Deve verificar se todas as posições do tabuleiro
         estão preenchidas de acordo com as regras do problema."""
         
-        for region in state.board.get_region_list():
-            if not state.board.is_region_occupied(region.number):
+        for region in state.board.get_reorganized_regions():
+            if not state.board.is_region_occupied(region.get_number()):
                 return False
         return state.board.test_connected()
 
