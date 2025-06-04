@@ -128,6 +128,7 @@ class Board:
         return None
     
     def get_reorganized_regions(self):
+        """Devolve a lista de regiões reorganizadas por número de ações possíveis."""
         return self.reorganized_regions
     
     def get_cell_tyle(self, x:int, y:int) -> int | str:
