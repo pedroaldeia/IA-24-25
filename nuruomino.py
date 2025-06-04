@@ -472,7 +472,6 @@ class Nuruomino(Problem):
         graph = action_and_graph[1]
         new_board_grid = copy.deepcopy(state.board.board)
         new_occupied_list = state.board.occupied_list.copy()
-        # modificar o adjacency graph based on the action
         new_board = Board(new_board_grid, state.board.get_region_list(), new_occupied_list, state.board.get_adjacent_regions(), graph, state.board.get_reorganized_regions())
         new_board.placeShape(action.shape, action.x, action.y)
     
