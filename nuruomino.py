@@ -283,12 +283,11 @@ class Board:
     
     def prettyPrint(self) -> None:
         """Imprime o tabuleiro de forma legível."""
-        # print("NEW BOARD:")
         for i, row in enumerate(self.board):
             line = "\t".join(str(cell) if cell is not None else 'I' for cell in row)
-            if i < len(self.board) - 1:  # Not the last row
+            if i < len(self.board) - 1:
                 print(line)
-            else:  # Last row
+            else:
                 print(line, end='')
 
     def shape_adjacent_positions(self, shape:str, x:int, y:int) -> set:
